@@ -15,6 +15,8 @@ account of your team, restart the game, then switch them on in `/mmt` > Modules.
 
 ## MMT_QuickSettings
 
+![Quick Settings: the Follow button and its tooltip with the three modes](media/quicksettings.png)
+
 - Left-click a button: the next mode; right-click: back. Greyed out in combat.
 - A click sends the setting to the whole team (message `QSET:<id>:<value>`), so every
   window with the module takes it over.
@@ -35,7 +37,9 @@ MMT.AddQuickToggle{
 ```
 
 **Needs** an MMT with the team windows API (`MMT.TeamWindow`, `MMT.ShowHere`) and
-`MMT.SetFollowMode`. These are not in a released MMT yet.
+`MMT.SetFollowMode`. These are not in a released MMT yet. On an older MMT it still loads,
+says in chat what is missing, shows the box on every client, and the Follow button does
+nothing.
 
 ## MMT_TeamWatch
 

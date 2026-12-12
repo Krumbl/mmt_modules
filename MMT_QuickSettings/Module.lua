@@ -3,13 +3,13 @@
 -- A small movable box with one button per team setting. Left-click steps to
 -- the next mode, right-click back; not in combat. A click sets the mode here
 -- and sends that one setting to the team, so the box can live on the leader
--- only. Starts with the follow mode (the FTL page's "Follow key").
+-- only. Starts with the follow mode (the FTL page's "Follow mode").
 --
 -- Other modules add their own buttons:
 --   MMT.AddQuickToggle{
 --       id    = "follow",                  -- unique, used in the message
 --       label = "Follow",                  -- text before the mode
---       title = "Team follow key",         -- tooltip title and settings switch (optional)
+--       title = "Team follow mode",        -- tooltip title and settings switch (optional)
 --       tip   = "...",                     -- tooltip of the settings switch (optional)
 --       modes = { { value = "TRAIN", text = "Train", tip = "..." }, ... },
 --       get   = function() return value end,
@@ -95,8 +95,8 @@ end)
 MMT.AddQuickToggle{
     id = "follow",
     label = "Follow",
-    title = "Team follow key",
-    tip = "Switches whom the team follows: Train, Leader or Party (the FTL page's Follow key).",
+    title = "Team follow mode",
+    tip = "Switches whom the team follows: Train, Leader or Party (the FTL page's Follow mode).",
     modes = {
         { value = "TRAIN", text = "Train", tip = "In a line: each follows the one before" },
         { value = "LEADER", text = "Leader", tip = "Everyone follows the leader" },

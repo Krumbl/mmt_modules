@@ -133,10 +133,11 @@ function mod.Rebuild()
 end
 
 -- on this client? (team windows setting: every client or the lead client)
-MMT.TeamWindow("quicksettings", "Quick Settings box")
+-- An MMT without the team windows API: every client.
+if MMT.TeamWindow then MMT.TeamWindow("quicksettings", "Quick Settings box") end
 local function ShownHere()
     if not (M.enabled and M.db.shown) or shownCount == 0 then return false end
-    return MMT.ShowHere("quicksettings")
+    return not MMT.ShowHere or MMT.ShowHere("quicksettings")
 end
 
 function mod.Refresh()
@@ -158,7 +159,25 @@ function mod.ResetPosition()
     Place()
 end
 
+-- once per session: say what this MMT lacks
+local warned = false
+local function WarnMissingApi()
+    if warned then return end
+    local missing = {}
+    if not (MMT.TeamWindow and MMT.ShowHere) then
+        table.insert(missing, "the team windows setting (the box shows on every client)")
+    end
+    if not MMT.SetFollowMode then
+        table.insert(missing, "MMT.SetFollowMode (the Follow button does nothing)")
+    end
+    if #missing == 0 then return end
+    warned = true
+    MMT.Print("Quick Settings: this MMT lacks %s. It needs a newer MMT than the released one.",
+        table.concat(missing, " and "))
+end
+
 M.OnEnable = function()
+    WarnMissingApi()
     Place()
     mod.Rebuild()
 end

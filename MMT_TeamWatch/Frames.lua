@@ -73,7 +73,7 @@ local function FindFrame(unit)
 end
 
 -- on this client? The team windows setting (every client / lead client only), party only
-MMT.TeamWindow("teamwatch", "Team Watch bars")
+if MMT.TeamWindow then MMT.TeamWindow("teamwatch", "Team Watch bars") end   -- not in older MMTs: every client
 function mod.ShownHere()
     if IsInRaid() then return false end
     return not MMT.ShowHere or MMT.ShowHere("teamwatch")
