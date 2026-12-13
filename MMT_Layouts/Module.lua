@@ -1,4 +1,4 @@
--- MMT module: Team Layout.
+-- MMT module: Layouts.
 --
 -- Gives the team its action bars and click casting. Each member gets the
 -- sender's own bars or a stored setup (Setups.lua, built in Editor.lua), by the
@@ -32,9 +32,29 @@ local VERSION = 1
 local ANSWER_TIMEOUT = 20    -- seconds after the last part is out
 local MAX_ANSWER = 200       -- bytes of text in an answer (a message holds 255)
 
+-- Was called Team Layout (MMT_TeamLayout) up to 0.3.1: its settings move to the new name, in
+-- every profile. Runs while the file loads, so before MMT fills in the defaults.
+local function Move(t, old, new)
+    if type(t) ~= "table" or t[old] == nil then return end
+    if type(t[new]) == "table" and type(t[old]) == "table" then
+        for k, v in pairs(t[old]) do if t[new][k] == nil then t[new][k] = v end end
+    elseif t[new] == nil then
+        t[new] = t[old]
+    end
+    t[old] = nil
+end
+if type(MMTDB) == "table" then
+    Move(MMTDB.moduleData, "TeamLayout", "Layouts")
+    for _, p in pairs(type(MMTDB.profiles) == "table" and MMTDB.profiles or {}) do
+        Move(p.modules, "TeamLayout", "Layouts")
+        local quick = type(p.modules) == "table" and p.modules.QuickSettings
+        Move(type(quick) == "table" and quick.hidden, "teamlayout", "layouts")   -- its button switched off
+    end
+end
+
 local M = MMT.NewModule({
-    name = "TeamLayout",
-    title = "Team Layout",
+    name = "Layouts",
+    title = "Layouts",
     description = "Action bars for the whole team: store setups (healer, tank, ...) and send each character its own, or send your own bars.",
     sync = true,
     syncExclude = { "accept" },
@@ -79,7 +99,7 @@ local ApplyHere        -- below
 
 local function Result(key, short, text)
     mod.results[key] = { short = short, text = text }
-    MMT.Print("Team Layout: %s: %s.", MMT.ShownName(key), text)
+    MMT.Print("Layouts: %s: %s.", MMT.ShownName(key), text)
     MMT.RefreshConfig()
 end
 
@@ -98,7 +118,7 @@ local function Plan()
         if s.id ~= "bars" or wantsMine then
             local data, problem = s.Export()
             mine[s.id] = data
-            if problem then MMT.Print("Team Layout: %s.", problem) end
+            if problem then MMT.Print("Layouts: %s.", problem) end
         end
     end
 
@@ -112,7 +132,7 @@ local function Plan()
             sections.bars = mod.SetupData(c.setup)
             if not sections.bars and not empty[c.setup] then
                 empty[c.setup] = true
-                MMT.Print("Team Layout: no bar is ticked in the setup \"%s\".", c.setup)
+                MMT.Print("Layouts: no bar is ticked in the setup \"%s\".", c.setup)
             end
         end
         if next(sections) then
@@ -125,12 +145,12 @@ end
 
 function mod.Send()
     if not M.enabled then return end
-    if InCombatLockdown() then MMT.Print("Team Layout: not in combat.") return end
+    if InCombatLockdown() then MMT.Print("Layouts: not in combat.") return end
 
     local plan = Plan()
     wipe(mod.results)
     if #plan == 0 then
-        MMT.Print("Team Layout: nothing to send (/mmtlayout).")
+        MMT.Print("Layouts: nothing to send (/mmtlayout).")
         MMT.RefreshConfig()
         return
     end
@@ -154,11 +174,11 @@ function mod.Send()
             MMT.SendLong(text, MMT.WhisperTarget(p.key))
         end
     end
-    if #offline > 0 then MMT.Print("Team Layout: offline, not sent: %s.", table.concat(offline, ", ")) end
+    if #offline > 0 then MMT.Print("Layouts: offline, not sent: %s.", table.concat(offline, ", ")) end
 
     if #names > 0 then
         sends[id] = waiting
-        MMT.Print("Team Layout: sending to %s.", MMT.AndList(names))
+        MMT.Print("Layouts: sending to %s.", MMT.AndList(names))
         local seconds = MMT.CommEstimate(parts, bytes, IsInInstance() and true or false, 4)
         C_Timer.After(seconds + ANSWER_TIMEOUT, function()
             for _, key in ipairs(MMT.SortedMembers()) do
@@ -247,7 +267,7 @@ ApplyHere = function(from, data)
     M.store.undo[MMT.PlayerFull()] = next(old) and { from = from, sections = old } or nil
 
     local summary, missing = ApplySections(data.sections, sameClass)
-    MMT.Print("Team Layout from %s: %s. Undo: /mmtlayout undo", MMT.ShownName(from), (summary:gsub("|", "||")))
+    MMT.Print("Layout from %s: %s. Undo: /mmtlayout undo", MMT.ShownName(from), (summary:gsub("|", "||")))
     if #missing > 0 then MMT.Print("Not possible here: %s.", table.concat(missing, ", ")) end
     return summary, missing
 end
@@ -318,12 +338,12 @@ end
 
 function mod.Undo()
     if not M.enabled then return end
-    if InCombatLockdown() then MMT.Print("Team Layout: not in combat.") return end
+    if InCombatLockdown() then MMT.Print("Layouts: not in combat.") return end
     local undo = mod.UndoData()
-    if not undo then MMT.Print("Team Layout: nothing to undo on this character.") return end
+    if not undo then MMT.Print("Layouts: nothing to undo on this character.") return end
     M.store.undo[MMT.PlayerFull()] = nil
     local summary, missing = ApplySections(undo.sections, true)
-    MMT.Print("Team Layout: back to before %s's layout: %s.", MMT.ShownName(undo.from), summary)
+    MMT.Print("Layouts: back to before %s's layout: %s.", MMT.ShownName(undo.from), summary)
     if #missing > 0 then MMT.Print("Not possible: %s.", table.concat(missing, ", ")) end
     MMT.RefreshConfig()
 end
@@ -369,18 +389,18 @@ function mod.MacroIndex(name)
     return index and index ~= 0 and index or nil
 end
 
-SLASH_MMTTEAMLAYOUT1 = "/mmtlayout"
-SlashCmdList.MMTTEAMLAYOUT = function(msg)
-    if not M.enabled then MMT.Print("Team Layout: the module is switched off (/mmt > Modules).") return end
+SLASH_MMTLAYOUTS1 = "/mmtlayout"
+SlashCmdList.MMTLAYOUTS = function(msg)
+    if not M.enabled then MMT.Print("Layouts: the module is switched off (/mmt > Modules).") return end
     local cmd, arg = MMT.Trim(msg):match("^(%S*)%s*(.-)$")
     cmd = cmd:lower()
     if cmd == "" then
-        MMT.ToggleConfig("mod:TeamLayout")
+        MMT.ToggleConfig("mod:Layouts")
     elseif cmd == "send" then
         if arg ~= "" then
             local name = mod.FindScenario(arg)
             if not name then
-                MMT.Print("Team Layout: no such scenario. There are: %s.", table.concat(mod.ScenarioNames(), ", "))
+                MMT.Print("Layouts: no such scenario. There are: %s.", table.concat(mod.ScenarioNames(), ", "))
                 return
             end
             mod.SelectScenario(name)

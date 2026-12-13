@@ -1,4 +1,4 @@
--- Team Layout: the action bars section.
+-- Layouts: the action bars section.
 --
 -- Data: { bars = { bar ids }, slots = { [slot] = "<kind><value>" },
 --         skip = { [slot] = true }, clear = bool,

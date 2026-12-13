@@ -107,7 +107,7 @@ function MMT.AddMacros(setName, entries)
 end
 
 -- A macro's name for lists: without the prefix if it is one from a set, any
--- other name as it is. Other modules use it too (Team Layout).
+-- other name as it is. Other modules use it too (Layouts).
 function MMT.MacroLabel(name)
     if name:sub(1, #mod.PREFIX) == mod.PREFIX and #name > #mod.PREFIX then
         for _, set in ipairs(mod.sets) do

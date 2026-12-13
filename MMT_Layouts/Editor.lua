@@ -1,4 +1,4 @@
--- Team Layout: the window that builds setups (/mmtlayout edit).
+-- Layouts: the window that builds setups (/mmtlayout edit).
 --
 -- The list holds this character's macros, or the spells of a team member
 -- (Spells.lua). Click an entry to hold it, then click buttons to place it; or
@@ -63,7 +63,7 @@ end
 local function Drop(slot)
     if not GetCursorInfo() then return false end
     local action = CursorAction()
-    if not action then MMT.Print("Team Layout: that can't go into a setup.") return true end
+    if not action then MMT.Print("Layouts: that can't go into a setup.") return true end
     ClearCursor()
     Put(slot, action)
     return true
@@ -354,7 +354,7 @@ local function ShowView(w)
 end
 
 local function Build()
-    local w = CreateFrame("Frame", "MMTTeamLayoutEditor", UIParent)
+    local w = CreateFrame("Frame", "MMTLayoutsEditor", UIParent)
     w.widgets = {}          -- MMT's checks and dropdowns add themselves here
     w:SetSize(PAD * 2 + LIST_W + 16 + LABEL_W + 12 * (SIZE + GAP), TOP + GRID_H + 70)
     w:SetPoint("CENTER")
@@ -375,7 +375,7 @@ local function Build()
     UI.Fill(w, 0.05, 0.05, 0.06, 0.96)
     UI.Border(w, A[1], A[2], A[3], 0.5)
 
-    local title = UI.Label(w, "Team Layout: setups", "GameFontNormalLarge")
+    local title = UI.Label(w, "Layouts: setups", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", PAD, -12)
     local close = UI.TextButton(w, "x", function() w:Hide() end, 20)
     close:SetPoint("TOPRIGHT", -8, -8)

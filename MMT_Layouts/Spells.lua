@@ -1,4 +1,4 @@
--- Team Layout: the spells of every team member, for the editor's list.
+-- Layouts: the spells of every team member, for the editor's list.
 --
 -- The game only shows a character its own spellbook, so the editor asks the
 -- member for it. The last answer is kept (M.store.spells, account-wide, not
@@ -87,7 +87,7 @@ function mod.AskSpells(key)
         if asked[key] ~= id then return end
         asked[key] = nil
         mod.spellNotes[key] = "no answer"
-        MMT.Print("Team Layout: no spells from %s yet. Is this module version on there? In combat it answers afterwards.", MMT.ShownName(key))
+        MMT.Print("Layouts: no spells from %s yet. Is this module version on there? In combat it answers afterwards.", MMT.ShownName(key))
         Refresh()
     end)
     Refresh()

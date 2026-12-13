@@ -1,4 +1,4 @@
--- Team Layout: settings page (under MODULES in /mmt).
+-- Layouts: settings page (under MODULES in /mmt).
 
 local _, mod = ...
 local MMT = MMT

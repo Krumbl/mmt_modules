@@ -1,4 +1,4 @@
--- Team Layout: the click casting section (the game's own Click Casting window).
+-- Layouts: the click casting section (the game's own Click Casting window).
 --
 -- Data: { list = { { b = button, m = modifiers, k = kind, v = value }, ... } }
 -- Kinds: s spell ID, m macro name, I interaction (target, menu), P pet action.

@@ -1,4 +1,4 @@
--- Team Layout: stored setups and scenarios.
+-- Layouts: stored setups and scenarios.
 --
 -- A setup is a stored set of bars ("Healer"), built in the editor (Editor.lua):
 --   M.db.setups[name] = { bars = { [bar id] = true }, slots = { [slot] = action },
@@ -22,7 +22,7 @@ local MAX_NAME = 24
 local function Changed()
     MMT.RefreshConfig()
     if mod.RefreshEditor then mod.RefreshEditor() end
-    MMT.Fire("TEAM_LAYOUT_CHANGED")   -- the Quick Settings button
+    MMT.Fire("LAYOUTS_CHANGED")   -- the Quick Settings button
 end
 
 -- after login, a profile change or a sync
@@ -60,13 +60,13 @@ function mod.FindScenario(text) return Find(M.db.scenarios, text) end
 -- a name that can be used for a new entry of t, or nil (said in chat)
 local function NewName(t, text)
     local name = MMT.Trim((text or ""):gsub("|", ""))
-    if name == "" then MMT.Print("Team Layout: type a name first.") return nil end
+    if name == "" then MMT.Print("Layouts: type a name first.") return nil end
     if #name > MAX_NAME then
-        MMT.Print("Team Layout: the name is too long (%d characters at most).", MAX_NAME)
+        MMT.Print("Layouts: the name is too long (%d characters at most).", MAX_NAME)
         return nil
     end
     local taken = Find(t, name)
-    if taken then MMT.Print("Team Layout: \"%s\" already exists.", taken) return nil end
+    if taken then MMT.Print("Layouts: \"%s\" already exists.", taken) return nil end
     return name
 end
 
@@ -131,7 +131,7 @@ function mod.DeleteSetup()
     if not s then return end
     M.db.setups[name] = nil
     local used = Reassign(name, "NONE") > 0
-    MMT.Print("Team Layout: setup \"%s\" deleted%s.", name,
+    MMT.Print("Layouts: setup \"%s\" deleted%s.", name,
         used and "; who had it is now on \"Leave as is\"" or "")
     mod.SelectSetup(nil)
 end
@@ -146,12 +146,12 @@ function mod.CopyMyBars()
         if s.bars[bar.id] then ticked[#ticked + 1] = bar end
     end
     local bars, slots, skipped = mod.CollectForSetup(ticked)
-    if #ticked == 0 then MMT.Print("Team Layout: tick the bars to copy first.") return end
-    if #bars < #ticked then MMT.Print("Team Layout: the forms of another class can't be copied from this character.") end
+    if #ticked == 0 then MMT.Print("Layouts: tick the bars to copy first.") return end
+    if #bars < #ticked then MMT.Print("Layouts: the forms of another class can't be copied from this character.") end
     for _, bar in ipairs(bars) do
         for slot = bar.first, bar.last do s.slots[slot] = slots[slot] end
     end
-    if #skipped > 0 then MMT.Print("Team Layout: can't be stored: %s.", table.concat(skipped, ", ")) end
+    if #skipped > 0 then MMT.Print("Layouts: can't be stored: %s.", table.concat(skipped, ", ")) end
     Changed()
 end
 
@@ -212,7 +212,7 @@ end
 function mod.DeleteScenario()
     local name = M.db.scenario
     if name == mod.DEFAULT_SCENARIO then
-        MMT.Print("Team Layout: the scenario \"%s\" always stays.", name)
+        MMT.Print("Layouts: the scenario \"%s\" always stays.", name)
         return
     end
     M.db.scenarios[name] = nil
@@ -226,10 +226,10 @@ end
 ---------------------------------------------------------------------------
 if MMT.AddQuickToggle then
     MMT.AddQuickToggle{
-        id = "teamlayout",
+        id = "layouts",
         label = "Layout",
-        title = "Team Layout: send a scenario",
-        tip = "Opens a list of the scenarios; the one you pick is sent to the team (Team Layout module).",
+        title = "Layouts: send a scenario",
+        tip = "Opens a list of the scenarios; the one you pick is sent to the team (Layouts module).",
         menu = true,
         localOnly = true,
         modes = function()
@@ -241,10 +241,10 @@ if MMT.AddQuickToggle then
         end,
         get = function() return M.db and M.db.scenario end,
         set = function(name)
-            if not M.enabled then MMT.Print("Team Layout: the module is switched off (/mmt > Modules).") return end
+            if not M.enabled then MMT.Print("Layouts: the module is switched off (/mmt > Modules).") return end
             mod.SelectScenario(name)
             mod.Send()
         end,
-        event = "TEAM_LAYOUT_CHANGED",
+        event = "LAYOUTS_CHANGED",
     }
 end

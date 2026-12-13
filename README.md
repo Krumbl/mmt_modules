@@ -14,7 +14,7 @@ account of your team, restart the game, then switch them on in `/mmt` > Modules.
 | [MMT_QuickSettings](MMT_QuickSettings) | A small box on screen that switches team settings with one click. Starts with the follow mode (Train / Leader / Party). |
 | [MMT_PartyWatch](MMT_PartyWatch) | See what the team is doing: cast bars on the party frames and their recent abilities next to them. |
 | [MMT_Macros](MMT_Macros) | Macros per class and zone with team variables, written in a file outside the game ([MMT_MyMacros](MMT_MyMacros)). |
-| [MMT_TeamLayout](MMT_TeamLayout) | Action bars for the whole team: store setups (healer, tank, ...) and send each character its own, or send your current bars and click casting. |
+| [MMT_Layouts](MMT_Layouts) | Action bars for the whole team: store setups (healer, tank, ...) and send each character its own, or send your current bars and click casting. |
 
 ## Versions
 
@@ -32,7 +32,7 @@ Modules).
 
 - Left-click a button: the next mode; right-click: back. Greyed out in combat.
 - A button whose change costs much opens a list to pick from instead, such as "Layout" from
-  [MMT_TeamLayout](MMT_TeamLayout).
+  [MMT_Layouts](MMT_Layouts).
 - A click sends the setting to the whole team (message `QSET:<id>:<value>`), so every
   window with the module takes it over.
 - Shift + drag moves the box, Shift-right-click opens its settings. Each button can be
@@ -162,10 +162,13 @@ Copy `MMT_MyMacros`, rename the folder and its `.toc` file to the same new name 
 Several sets work side by side, each with a switch on the settings page. A set is code like any
 other addon: install only sets from people you trust.
 
-## MMT_TeamLayout
+## MMT_Layouts
 
-Puts action bars on the whole team from one character. Settings: `/mmt` > Modules > Team
-Layout, or `/mmtlayout`. **Install it on every account.**
+Puts action bars on the whole team from one character. Settings: `/mmt` > Modules >
+Layouts, or `/mmtlayout`. **Install it on every account.**
+
+Called Team Layout (`MMT_TeamLayout`) up to 0.3.1. When updating, delete the old folder and switch
+Layouts on in `/mmt` > Modules; your setups and scenarios move over by themselves.
 
 - **Setups** are stored bars, e.g. "Healer", "DPS", "Tank" ("Edit setups...", or
   `/mmtlayout edit`). Drag a macro from the list to a button, or click it and then the
