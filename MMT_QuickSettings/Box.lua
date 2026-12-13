@@ -7,7 +7,8 @@ local _, mod = ...
 local MMT = MMT
 local M = mod.M
 
-local BUTTON_W, BUTTON_H, PAD, GAP = 120, 22, 4, 3
+local MIN_W, BUTTON_H, PAD, GAP = 120, 22, 4, 3   -- a button is wider if its text needs it
+local TEXT_PAD = 6
 local GOLD, GREY = { 1, 0.82, 0 }, "|cff9aa3ae"
 
 local box = CreateFrame("Frame", "MMTQuickSettingsFrame", UIParent)
@@ -52,8 +53,7 @@ end)
 
 local buttons = {}
 
-local function Label(t)
-    local m = mod.ModeOf(t)
+local function Label(t, m)
     return GREY .. t.label .. "|r " .. (m and m.text or "?")
 end
 
@@ -75,10 +75,21 @@ local function ShowTip(button, t)
     GameTooltip:Show()
 end
 
+-- the width for the longest of its modes, so a click doesn't move the next button
+local function WidthFor(b)
+    local width, t = MIN_W, b.toggle
+    for _, m in ipairs(type(t.modes) == "function" and t.modes() or t.modes) do
+        b.text:SetText(Label(t, m))
+        width = math.max(width, math.ceil(b.text:GetStringWidth()) + 2 * TEXT_PAD)
+    end
+    return width
+end
+
 local function MakeButton(i)
     local b = CreateFrame("Button", nil, box)
-    b:SetSize(BUTTON_W, BUTTON_H)
-    b:SetPoint("LEFT", box, "LEFT", PAD + (i - 1) * (BUTTON_W + GAP), 0)
+    b:SetSize(MIN_W, BUTTON_H)
+    if i == 1 then b:SetPoint("LEFT", box, "LEFT", PAD, 0)
+    else b:SetPoint("LEFT", buttons[i - 1], "RIGHT", GAP, 0) end
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:RegisterForDrag("LeftButton")
     b:SetScript("OnDragStart", StartMove)
@@ -88,9 +99,8 @@ local function MakeButton(i)
     fill:SetColorTexture(1, 1, 1, 0.06)
     b:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2", "ADD")
     b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    b.text:SetPoint("LEFT", 6, 0)
-    b.text:SetPoint("RIGHT", -4, 0)
-    b.text:SetJustifyH("LEFT")
+    b.text:SetPoint("LEFT", TEXT_PAD, 0)
+    b.text:SetWordWrap(false)
     b:SetScript("OnClick", function(self, mouse)
         if IsShiftKeyDown() then   -- Shift: moving or settings, never a step
             if mouse == "RightButton" then MMT.ToggleConfig("mod:QuickSettings") end
@@ -135,7 +145,6 @@ function mod.Rebuild()
         end
     end
     for i = shownCount + 1, #buttons do buttons[i]:Hide() end
-    box:SetSize(PAD + math.max(shownCount, 1) * (BUTTON_W + GAP) - GAP + PAD, BUTTON_H + 2 * PAD)
     mod.Refresh()
 end
 
@@ -150,14 +159,19 @@ end
 function mod.Refresh()
     if not M.db then return end
     local inCombat = InCombatLockdown()
+    local width = 2 * PAD - GAP
     for i = 1, shownCount do
         local b = buttons[i]
         if b then
-            b.text:SetText(Label(b.toggle))
+            local w = WidthFor(b)
+            b:SetWidth(w)
+            width = width + w + GAP
+            b.text:SetText(Label(b.toggle, mod.ModeOf(b.toggle)))
             b:SetEnabled(not inCombat)
             b.text:SetAlpha(inCombat and 0.45 or 1)
         end
     end
+    box:SetSize(math.max(width, MIN_W), BUTTON_H + 2 * PAD)
     box:SetShown(ShownHere())
 end
 
