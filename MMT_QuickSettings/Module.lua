@@ -37,6 +37,7 @@ local M = MMT.NewModule({
     defaults = {
         shown      = true,     -- where: the team windows setting (MMT.ShowHere("quicksettings"))
         locked     = false,
+        vertical   = false,    -- buttons stacked instead of in a row
         scale      = 1,
         point      = { "TOP", "TOP", 0, -150 },
         hidden     = {},      -- [toggle id] = true: switched off in the settings

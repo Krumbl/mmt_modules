@@ -1,6 +1,6 @@
 -- MMT Quick Settings: the box on screen.
--- One button per toggle: "Follow Train". Shift + drag moves the box (as the
--- Quest Tracker), Shift-right-click opens the settings. Plain frames, no secure buttons, so it
+-- One button per toggle: "Follow Train", in a row or stacked (M.db.vertical). Shift + drag
+-- moves the box (as the Quest Tracker), Shift-right-click opens the settings. Plain frames, no secure buttons, so it
 -- may show and hide in combat; the buttons are only greyed out there.
 
 local _, mod = ...
@@ -58,7 +58,14 @@ local function Label(t, m)
 end
 
 local function ShowTip(button, t)
-    GameTooltip:SetOwner(button, "ANCHOR_BOTTOM")
+    if M.db.vertical then
+        -- beside the stack, towards the middle of the screen: below would cover the next buttons
+        local x = button:GetCenter()
+        local right = x and x * button:GetEffectiveScale() > UIParent:GetWidth() * UIParent:GetEffectiveScale() / 2
+        GameTooltip:SetOwner(button, right and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
+    else
+        GameTooltip:SetOwner(button, "ANCHOR_BOTTOM")
+    end
     GameTooltip:AddLine(t.title or t.label)
     local current = t.get()
     for _, m in ipairs(type(t.modes) == "function" and t.modes() or t.modes) do
@@ -85,11 +92,9 @@ local function WidthFor(b)
     return width
 end
 
-local function MakeButton(i)
+local function MakeButton()
     local b = CreateFrame("Button", nil, box)
-    b:SetSize(MIN_W, BUTTON_H)
-    if i == 1 then b:SetPoint("LEFT", box, "LEFT", PAD, 0)
-    else b:SetPoint("LEFT", buttons[i - 1], "RIGHT", GAP, 0) end
+    b:SetSize(MIN_W, BUTTON_H)   -- placed by Layout
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:RegisterForDrag("LeftButton")
     b:SetScript("OnDragStart", StartMove)
@@ -138,7 +143,7 @@ function mod.Rebuild()
     for _, t in ipairs(mod.toggles) do
         if mod.IsToggleOn(t) then
             shownCount = shownCount + 1
-            local b = buttons[shownCount] or MakeButton(shownCount)
+            local b = buttons[shownCount] or MakeButton()
             buttons[shownCount] = b
             b.toggle = t
             b:Show()
@@ -156,22 +161,43 @@ local function ShownHere()
     return not MMT.ShowHere or MMT.ShowHere("quicksettings")
 end
 
+-- places the shown buttons and sizes the box: a row, each as wide as its text needs, or a
+-- stack, all as wide as the widest
+local function Layout()
+    local vertical = M.db.vertical
+    local widths, widest = {}, MIN_W
+    for i = 1, shownCount do
+        widths[i] = WidthFor(buttons[i])
+        widest = math.max(widest, widths[i])
+    end
+    local x, y = PAD, PAD
+    for i = 1, shownCount do
+        local b = buttons[i]
+        local w = vertical and widest or widths[i]
+        b:SetWidth(w)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", box, "TOPLEFT", x, -y)
+        if vertical then y = y + BUTTON_H + GAP else x = x + w + GAP end
+    end
+    if vertical then
+        box:SetSize(widest + 2 * PAD, math.max(y - GAP, PAD + BUTTON_H) + PAD)
+    else
+        box:SetSize(math.max(x - GAP + PAD, MIN_W), BUTTON_H + 2 * PAD)
+    end
+end
+
 function mod.Refresh()
     if not M.db then return end
     local inCombat = InCombatLockdown()
-    local width = 2 * PAD - GAP
+    Layout()
     for i = 1, shownCount do
         local b = buttons[i]
         if b then
-            local w = WidthFor(b)
-            b:SetWidth(w)
-            width = width + w + GAP
             b.text:SetText(Label(b.toggle, mod.ModeOf(b.toggle)))
             b:SetEnabled(not inCombat)
             b.text:SetAlpha(inCombat and 0.45 or 1)
         end
     end
-    box:SetSize(math.max(width, MIN_W), BUTTON_H + 2 * PAD)
     box:SetShown(ShownHere())
 end
 

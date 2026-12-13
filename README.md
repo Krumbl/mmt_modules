@@ -36,7 +36,8 @@ Modules).
 - A click sends the setting to the whole team (message `QSET:<id>:<value>`), so every
   window with the module takes it over.
 - Shift + drag moves the box, Shift-right-click opens its settings. Each button can be
-  switched off there.
+  switched off there, and "Stack buttons vertically" puts them below each other instead of
+  side by side.
 - Where the box shows (every client or the lead client only): MMT's FTL page,
   "Team windows show on", gear > "Quick Settings box".
 - Other modules can add buttons:
