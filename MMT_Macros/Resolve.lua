@@ -60,7 +60,7 @@ function mod.Choose()
                     seen[id] = set.name
                     local rank = Rank(e, class, spec, zone)
                     if rank and rank > r.rank then
-                        r.rank, r.entry, r.body, r.icon, r.set = rank, e, e.body, e.icon, set.name
+                        r.rank, r.entry, r.body, r.icon, r.set = rank, e, mod.Body(e), e.icon, set.name
                     end
                 end
             end

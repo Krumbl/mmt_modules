@@ -13,7 +13,7 @@ account of your team, restart the game, then switch them on in `/mmt` > Modules.
 |---|---|
 | [MMT_QuickSettings](MMT_QuickSettings) | A small box on screen that switches team settings with one click. Starts with the follow mode (Train / Leader / Party). |
 | [MMT_PartyWatch](MMT_PartyWatch) | See what the team is doing: cast bars on the party frames and their recent abilities next to them. |
-| [MMT_Macros](MMT_Macros) | Macros per class and zone with team variables, written in a file outside the game ([MMT_MyMacros](MMT_MyMacros)). |
+| [MMT_Macros](MMT_Macros) | **Pre-release.** Macros per class, spec and zone with team variables, made in the game or in a file ([MMT_MyMacros](MMT_MyMacros)). |
 | [MMT_Layouts](MMT_Layouts) | Action bars for the whole team: store setups (healer, tank, ...) and send each character its own, or send your current bars and click casting. |
 
 ## Versions
@@ -97,11 +97,39 @@ Watch on in `/mmt` > Modules; your settings move over by themselves.
 
 ## MMT_Macros
 
-You write the macros in a text file. Every character gets the ones for its class, spec and zone as
-real WoW macros, with the team's names filled in, and they are rewritten when the zone, the
+> **Pre-release:** it works, but is still being tested and changed. Keep a copy of macros you don't
+> want to lose.
+
+![Macros: the list with the versions per spec and zone, and the editor with the text as this character gets it](media/macros.png)
+
+You make the macros in the game, in a text file, or both. Every character gets the ones for its
+class, spec and zone as real WoW macros, with the team's names filled in, and they are rewritten when the zone, the
 leader, the follow mode or the team changes (after combat, if you are in a fight).
 
-### Your own macros
+### Macros made in the game
+
+Install `MMT_Macros` on every account and switch Macros on in `/mmt` > Modules. `MMT_MyMacros` isn't
+needed for this.
+
+1. `/mmt` > Macros > **New**: name, class, spec and zone, then Create.
+2. Write the text, with the variables below if you like, and Save. Under it you see the text with
+   the names filled in.
+3. Drag the macro onto your action bar.
+4. **Sync to team** sends your macros and edits to the other characters. It replaces all Macros
+   settings there, also macros made on that character: make them on one character and sync from it.
+
+- **Versions:** "Add version" makes another macro with the same name and text for another class,
+  spec or zone, e.g. one for dungeons. They share one button on the bar. "Show" > All macros
+  lists those this character doesn't use now.
+- **Change...** changes the name, class, spec and zone of a macro made in the game.
+- **Macros from the file** can be edited here too. The file itself isn't changed: the edit is kept
+  in MMT's settings, and "Use the file's" deletes it. If the file's text changes later, the file's
+  is used, with a message in chat, and "Use my edit" brings yours back. To always keep your edits,
+  switch off "Changes in the file replace edits made here" on the Settings tab.
+- **Delete** doesn't remove the macro from the game's own macro window (`/macro`): delete it there
+  on each character.
+
+### Macros in a file
 
 1. Copy `MMT_Macros` and `MMT_MyMacros` into `Interface\AddOns`.
 2. In `MMT_MyMacros`, copy `Macros.example.lua` to `Macros.lua` and change the macros in it. The
@@ -147,12 +175,12 @@ MMT.AddMacros("My macros", {
 - **Zone:** dungeons and raids are `dungeon`, everything else is `world`.
   `/mmtmacros zone auto|dungeon|world` or the settings page sets it on this character; with Quick
   Settings on, its Macros button switches the whole team.
-- **Names** start with `mmtm` and have at most 16 characters. The module owns the macros with the names in your file: text changed
-  by hand in the game is put back. A macro you take out of the file stays in the game until you
-  delete it there.
+- **Names** start with `mmtm` and have at most 16 characters. The module owns the macros
+  with these names: text changed in the game's own macro window is put back. A macro you take out of
+  the file stays in the game until you delete it there.
 - **Viewer:** `/mmt` > Macros (or `/mmtmacros show`) lists the macros of this character, of one
-  class, or all of them. Click one to see its text in the file, its text with the names filled in,
-  and whether the game has it. Editing stays in the file.
+  class, or all of them. Click one to see and edit its text, and to see it with the names filled in
+  and whether the game has it. A `*` marks macros edited in the game.
 - Problems (too long, unknown class, macro tab full, ...) are listed in chat and on the settings
   page. `/mmtmacros` writes the macros right away.
 - MMT's own FTL macros are separate and stay as they are.

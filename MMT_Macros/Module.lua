@@ -1,9 +1,9 @@
 -- MMT module: Macros.
 --
--- Macros written in a file outside the game. Every character gets the ones
+-- Macros made in the game or written in a file outside it. Every character gets the ones
 -- for its class, spec and zone, with the team's names filled in, as real WoW macros.
 --
--- The macros come from other addons, normally MMT_MyMacros:
+-- The file is another addon, normally MMT_MyMacros:
 --   MMT.AddMacros("My macros", {
 --       { name = "mmtmHeal", class = "PRIEST", body = [[
 --           #showtooltip
@@ -14,8 +14,8 @@
 -- {FTL} and {FOLLOW} are the core's (MMT.FTLResolve, FTL.lua); its FTL macros
 -- stay its own: account macros with one text for everybody, edited in game.
 --
--- Files: Spec.lua (the talent tree), Resolve.lua (zone, which entry, variables), Write.lua (the WoW
--- macros), Viewer.lua (the macros on the settings page), Settings.lua.
+-- Files: Spec.lua (the talent tree), Edits.lua (macros edited and made in the
+-- game), Resolve.lua (zone, which entry, variables), Write.lua (the WoW macros), Viewer.lua (the macros on the settings page, with the editor), Settings.lua.
 
 local _, mod = ...
 local MMT = MMT
@@ -23,11 +23,14 @@ local MMT = MMT
 local M = MMT.NewModule({
     name = "Macros",
     title = "Macros",
-    description = "Macros per class and zone with team variables, written in a file outside the game (MMT_MyMacros).",
+    description = "Pre-release. Macros per class, spec and zone with team variables, made in the game or in a file (MMT_MyMacros).",
     sync = true,
     defaults = {
         zoneMode = "auto",   -- auto | dungeon | world
         setsOff = {},        -- [set name] = true: none of its macros are used
+        edits = {},          -- texts edited in the game (Edits.lua)
+        own = {},            -- macros made in the game (Edits.lua)
+        fileWins = true,     -- a text changed in the file after the edit replaces it
     },
 })
 mod.M = M
@@ -50,7 +53,7 @@ local ZONES = { dungeon = true, world = true }
 local FIELDS = { name = true, body = true, class = true, spec = true, zone = true, icon = true, account = true }
 
 -- no indentation and no empty lines, so a body can be laid out freely in the file
-local function CleanBody(body)
+function mod.CleanBody(body)
     local lines = {}
     for line in (body:gsub("\r", "") .. "\n"):gmatch("(.-)\n") do
         line = line:match("^%s*(.-)%s*$")
@@ -60,7 +63,7 @@ local function CleanBody(body)
 end
 
 -- the entry as it is used, or nil and what's wrong with it
-local function Check(e)
+function mod.Check(e)
     if type(e) ~= "table" then return nil, "not a { name = ..., body = ... } entry" end
     if type(e.name) ~= "string" or e.name == "" then return nil, "no name" end
     if e.name:sub(1, #mod.PREFIX) ~= mod.PREFIX then return nil, ("the name must start with \"%s\""):format(mod.PREFIX) end
@@ -81,7 +84,7 @@ local function Check(e)
     end
     local zone = e.zone and tostring(e.zone):lower() or nil
     if zone and not ZONES[zone] then return nil, ("unknown zone \"%s\" (dungeon or world)"):format(tostring(e.zone)) end
-    return { name = e.name, body = CleanBody(e.body), class = class, spec = spec, zone = zone,
+    return { name = e.name, body = mod.CleanBody(e.body), class = class, spec = spec, zone = zone,
         icon = e.icon, account = e.account and true or false }
 end
 
@@ -89,14 +92,15 @@ function MMT.AddMacros(setName, entries)
     assert(type(setName) == "string" and type(entries) == "table",
         "MMT.AddMacros(\"name of the set\", { macros }) expected")
     local set
-    for _, s in ipairs(mod.sets) do if s.name == setName then set = s end end
+    for _, s in ipairs(mod.sets) do if s.name == setName and not s.own then set = s end end
     if not set then
         set = { name = setName, entries = {} }
         mod.sets[#mod.sets + 1] = set
     end
     for i, e in ipairs(entries) do
-        local entry, problem = Check(e)
+        local entry, problem = mod.Check(e)
         if entry then
+            entry.id = mod.EntryId(setName, entry)
             set.entries[#set.entries + 1] = entry
         else
             local label = type(e) == "table" and type(e.name) == "string" and e.name or ("entry " .. i)
@@ -134,8 +138,9 @@ mod.Schedule = MMT.Coalesce(function()
 end, 1)
 local function Schedule() mod.Schedule() end
 
-M.OnEnable = Schedule
-M.OnProfileChanged = Schedule
+local function Load() mod.LoadOwn() mod.Schedule() end
+M.OnEnable = Load
+M.OnProfileChanged = Load   -- also after a sync
 M.OnSyncReceived = function() mod.ZoneChanged() end
 
 M:On("PLAYER_ENTERING_WORLD", function() mod.ZoneChanged() end)

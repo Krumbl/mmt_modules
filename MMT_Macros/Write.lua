@@ -1,7 +1,7 @@
 -- MMT Macros: creates and edits the WoW macros. Never in combat (the game
 -- forbids it): then it is done when combat ends.
 --
--- The macros are owned by name: text changed by hand is put back, and a macro
+-- The macros are owned by name: text changed in the game's macro window is put back, and a macro
 -- taken out of the file is left alone. Existing ones are edited in place, so
 -- they stay on the action bars.
 
@@ -87,8 +87,10 @@ function mod.Write(asked)
     end
     mod.pending = false
 
+    mod.TellReplaced()
     local created, updated, problems = {}, {}, {}
     for _, p in ipairs(mod.loadProblems) do problems[#problems + 1] = p end
+    for _, p in ipairs(mod.ownProblems) do problems[#problems + 1] = p end
     local list, clashes = mod.Choose()
     for _, p in ipairs(clashes) do problems[#problems + 1] = p end
     for _, m in ipairs(list) do
@@ -114,7 +116,7 @@ function mod.Write(asked)
     end
     lastProblems = signature
     if asked and #list == 0 then
-        MMT.Print("Macros: no macros loaded. Copy MMT_MyMacros/Macros.example.lua to Macros.lua, then /reload.")
+        MMT.Print("Macros: there are none yet. Make one with New on /mmt > Macros, or copy MMT_MyMacros/Macros.example.lua to Macros.lua, then /reload.")
     elseif asked and #created + #updated + #problems == 0 then
         MMT.Print("Macros: already up to date.")
     end
