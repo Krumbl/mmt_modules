@@ -1,7 +1,8 @@
 # mmt_modules
 
 Community modules for [MMT (Manage My Team)](https://github.com/bnetworking/MMT), the WoW
-Forever multiboxing addon. Each folder is its own addon and MMT module.
+Forever multiboxing addon. Each folder is its own addon and MMT module, except `MMT_MyMacros`,
+which only holds your macros for `MMT_Macros`.
 
 Install: copy the module folders you want next to `MMT` in `Interface\AddOns` on every
 account of your team, restart the game, then switch them on in `/mmt` > Modules.
@@ -12,6 +13,7 @@ account of your team, restart the game, then switch them on in `/mmt` > Modules.
 |---|---|
 | [MMT_QuickSettings](MMT_QuickSettings) | A small box on screen that switches team settings with one click. Starts with the follow mode (Train / Leader / Party). |
 | [MMT_TeamWatch](MMT_TeamWatch) | See what the team is doing: cast bars on the party frames and their recent abilities next to them. |
+| [MMT_Macros](MMT_Macros) | Macros per class and zone with team variables, written in a file outside the game ([MMT_MyMacros](MMT_MyMacros)). |
 | [MMT_TeamLayout](MMT_TeamLayout) | Action bars for the whole team: store setups (healer, tank, ...) and send each character its own, or send your current bars and click casting. |
 
 ## MMT_QuickSettings
@@ -78,6 +80,74 @@ nothing.
   frames' levels within their own strata, and anything at that strata stopped drawing
   until a /reload.
 - A check four times a second puts a bar right if a cast start or stop event was missed.
+
+## MMT_Macros
+
+You write the macros in a text file. Every character gets the ones for its class, spec and zone as
+real WoW macros, with the team's names filled in, and they are rewritten when the zone, the
+leader, the follow mode or the team changes (after combat, if you are in a fight).
+
+### Your own macros
+
+1. Copy `MMT_Macros` and `MMT_MyMacros` into `Interface\AddOns`.
+2. In `MMT_MyMacros`, copy `Macros.example.lua` to `Macros.lua` and change the macros in it. The
+   top of the file explains every field and variable.
+3. Start the game and switch Macros on in `/mmt` > Modules.
+4. Drag the macros onto your action bars once, from `/mmt` > Macros.
+
+After every edit: `/reload`. Windows running from the same WoW folder share the file; on
+another PC, copy it there too. To update, copy the new folders over the old ones: your
+`Macros.lua` isn't part of the download and stays.
+
+```lua
+MMT.AddMacros("My macros", {
+    { name = "mmtmHeal", class = "PRIEST", body = [[
+        #showtooltip Heal
+        /cast [@{leader}] Heal
+    ]] },
+    { name = "mmtmAttack", class = "MAGE", zone = "dungeon", body = [[
+        /assist {FTL}
+        /cast Frostbolt
+    ]] },
+    { name = "mmtmAttack", class = "MAGE", zone = "world", body = [[
+        /assist {FTL}
+        /cast Fireball
+    ]] },
+})
+```
+
+| Variable | Becomes |
+|---|---|
+| `{FTL}` | The leader, as on MMT's FTL page. On the leader itself its lines are left out (FTL page setting). |
+| `{leader}` | The same name, but its lines stay on the leader itself. For heals: a healer you play heals itself. |
+| `{FOLLOW}` | Whom this character follows, by MMT's follow mode. |
+| `{team1}`, `{team2}`, `{team3}` ... | The characters in the order of MMT's team list. A line naming one you don't have is left out. |
+| `{notLeader}` | At the start of a line: leaves the line out on the leader. |
+
+- **Which one a character gets:** the one for its spec, then its class, then one without a class;
+  among those the one for its zone before one without a zone. With no match it gets an empty macro, so the bars
+  can be the same on every character.
+- **Spec** (`spec = "Balance"`, with a class) is the talent tree with the most points. Without
+  points, or with two trees level, the character gets the macro for its class.
+- **Zone:** dungeons and raids are `dungeon`, everything else is `world`.
+  `/mmtmacros zone auto|dungeon|world` or the settings page sets it on this character; with Quick
+  Settings on, its Macros button switches the whole team.
+- **Names** start with `mmtm` and have at most 16 characters. The module owns the macros with the names in your file: text changed
+  by hand in the game is put back. A macro you take out of the file stays in the game until you
+  delete it there.
+- **Viewer:** `/mmt` > Macros (or `/mmtmacros show`) lists the macros of this character, of one
+  class, or all of them. Click one to see its text in the file, its text with the names filled in,
+  and whether the game has it. Editing stays in the file.
+- Problems (too long, unknown class, macro tab full, ...) are listed in chat and on the settings
+  page. `/mmtmacros` writes the macros right away.
+- MMT's own FTL macros are separate and stay as they are.
+
+### Sharing a set of macros
+
+Copy `MMT_MyMacros`, rename the folder and its `.toc` file to the same new name (e.g.
+`MMT_Macros_HealerTeam`), give the set its own name in `MMT.AddMacros`, and share the folder.
+Several sets work side by side, each with a switch on the settings page. A set is code like any
+other addon: install only sets from people you trust.
 
 ## MMT_TeamLayout
 

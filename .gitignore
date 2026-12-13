@@ -2,3 +2,6 @@
 .DS_Store
 Thumbs.db
 *.swp
+
+# your own macros (a copy of Macros.example.lua)
+MMT_MyMacros/Macros.lua

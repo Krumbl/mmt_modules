@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: MMT - My Macros
+## Notes: Your own macros for MMT Macros. Copy Macros.example.lua to Macros.lua and edit that.
+## Version: 0.1.0
+## Author: Krumbl
+## X-Repository: https://github.com/Krumbl/mmt_modules
+## X-License: GPL-3.0
+## Dependencies: MMT_Macros
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+
+Macros.lua
