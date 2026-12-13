@@ -16,6 +16,16 @@ account of your team, restart the game, then switch them on in `/mmt` > Modules.
 | [MMT_Macros](MMT_Macros) | Macros per class and zone with team variables, written in a file outside the game ([MMT_MyMacros](MMT_MyMacros)). |
 | [MMT_TeamLayout](MMT_TeamLayout) | Action bars for the whole team: store setups (healer, tank, ...) and send each character its own, or send your current bars and click casting. |
 
+## Versions
+
+As in MMT, each module has its own version (`## Version` in its `.toc`, shown in `/mmt` >
+Modules).
+
+- A change to a module raises its version in the same commit: the last number for fixes and
+  normal features (0.1.9 is followed by 0.1.10), the middle one for a big step.
+- The commit title names it: `Quick Settings 0.1.2: what changed`.
+- Changes to the README or pictures only: no new version.
+
 ## MMT_QuickSettings
 
 ![Quick Settings: the Follow button and its tooltip with the three modes](media/quicksettings.png)

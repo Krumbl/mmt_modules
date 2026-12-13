@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: MMT - Team Layout
 ## Notes: MMT module: action bars for the whole team. Store setups (healer, tank, ...) and send each character its own.
-## Version: 0.3.0
+## Version: 0.3.1
 ## Author: Krumbl
 ## X-Repository: https://github.com/Krumbl/mmt_modules
 ## X-License: GPL-3.0

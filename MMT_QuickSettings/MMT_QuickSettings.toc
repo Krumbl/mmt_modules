@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: MMT - Quick Settings
 ## Notes: MMT module: a small on-screen box that switches team settings (follow mode) with one click.
-## Version: 0.1.0
+## Version: 0.1.1
 ## Author: Krumbl
 ## X-Repository: https://github.com/Krumbl/mmt_modules
 ## X-License: GPL-3.0
