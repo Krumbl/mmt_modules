@@ -105,7 +105,8 @@ leader, the follow mode or the team changes (after combat, if you are in a fight
 
 1. Copy `MMT_Macros` and `MMT_MyMacros` into `Interface\AddOns`.
 2. In `MMT_MyMacros`, copy `Macros.example.lua` to `Macros.lua` and change the macros in it. The
-   top of the file explains every field and variable.
+   top of the file explains every field and variable. Until `Macros.lua` exists, the game warns
+   "Error loading ... Macros.lua" if you have Lua errors switched on; it is harmless.
 3. Start the game and switch Macros on in `/mmt` > Modules.
 4. Drag the macros onto your action bars once, from `/mmt` > Macros.
 
