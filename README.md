@@ -54,10 +54,10 @@ MMT.AddQuickToggle{
 }
 ```
 
-**Needs** an MMT with the team windows API (`MMT.TeamWindow`, `MMT.ShowHere`) and
-`MMT.SetFollowMode`. These are not in a released MMT yet. On an older MMT it still loads,
-says in chat what is missing, shows the box on every client, and the Follow button does
-nothing.
+**Needs** MMT 1.4.3 or newer for the team windows setting (`MMT.TeamWindow`, `MMT.ShowHere`);
+an older one shows the box on every client. The Follow button also needs `MMT.SetFollowMode`,
+which isn't in a released MMT yet (as of 1.4.13); without it the button does nothing. The module
+still loads and says in chat what is missing.
 
 ## MMT_PartyWatch
 
