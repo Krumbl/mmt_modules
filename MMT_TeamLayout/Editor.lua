@@ -180,7 +180,7 @@ local function MakeSlot(parent)
     function b:Update(s)
         local action = s and s.slots[b.slot]
         self.icon:SetTexture(action and mod.ActionIcon(action) or nil)
-        self.name:SetText(action and action:sub(1, 1) == "m" and action:sub(2) or "")
+        self.name:SetText(action and action:sub(1, 1) == "m" and mod.MacroLabel(action:sub(2)) or "")
     end
     return b
 end
@@ -302,7 +302,7 @@ local function BuildList(w)
     end, function(row, entry)
         row.action, row.name = entry[1], entry[2]
         row.icon:SetTexture(mod.ActionIcon(row.action))
-        row.label:SetText(row.name)
+        row.label:SetText(row.action:sub(1, 1) == "m" and mod.MacroLabel(row.name) or row.name)
         row.on:SetShown(held == row.action)
     end)
     w.list:SetPoint("TOPLEFT", PAD, -LIST_TOP)

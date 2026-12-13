@@ -358,6 +358,12 @@ end
 
 function mod.SpellText(id) return C_Spell.GetSpellName(id) or ("spell " .. id) end
 
+-- a macro's name on buttons and in the list: the Macros module leaves the
+-- prefix off its own
+function mod.MacroLabel(name)
+    return MMT.MacroLabel and MMT.MacroLabel(name) or name
+end
+
 function mod.MacroIndex(name)
     local index = GetMacroIndexByName(name)
     return index and index ~= 0 and index or nil
