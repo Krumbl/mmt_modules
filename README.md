@@ -12,6 +12,7 @@ account of your team, restart the game, then switch them on in `/mmt` > Modules.
 |---|---|
 | [MMT_QuickSettings](MMT_QuickSettings) | A small box on screen that switches team settings with one click. Starts with the follow mode (Train / Leader / Party). |
 | [MMT_TeamWatch](MMT_TeamWatch) | See what the team is doing: cast bars on the party frames and their recent abilities next to them. |
+| [MMT_TeamLayout](MMT_TeamLayout) | Action bars for the whole team: store setups (healer, tank, ...) and send each character its own, or send your current bars and click casting. |
 
 ## MMT_QuickSettings
 
@@ -73,6 +74,43 @@ nothing.
   frames' levels within their own strata, and anything at that strata stopped drawing
   until a /reload.
 - A check four times a second puts a bar right if a cast start or stop event was missed.
+
+## MMT_TeamLayout
+
+Puts action bars on the whole team from one character. Settings: `/mmt` > Modules > Team
+Layout, or `/mmtlayout`. **Install it on every account.**
+
+- **Setups** are stored bars, e.g. "Healer", "DPS", "Tank" ("Edit setups...", or
+  `/mmtlayout edit`). Drag a macro from the list to a button, or click it and then the
+  buttons it goes on; right-click empties a button. Spells and items can be dragged in too.
+  The dropdown above the list switches from your macros to the spells of any team member, e.g.
+  your priest's while you play a druid. They go as the highest rank the character knows.
+  "Copy my bars" fills the bars ticked in the setup with your own buttons. Building one doesn't touch your own bars.
+- A setup only touches the bars that are ticked in it. "Use Bar 1 in stances and forms too"
+  also puts Bar 1 on the bars a warrior, druid, rogue or priest sees in a stance, form or stealth.
+- A form can have buttons of its own: in the editor, "Show" > Druid forms (Bear, Cat, Moonkin),
+  Warrior stances, Rogue stealth or Priest Shadowform. Only characters of that class take them, so
+  one "Tank" setup can hold both bear and warrior buttons.
+- **Scenarios** say who gets what, e.g. "Dungeon" with one healer and one tank, "Questing" with
+  everyone on DPS. Each character gets a setup, your current bars, or is left as it is.
+- **Send now** (`/mmtlayout send`, or `/mmtlayout send Dungeon`) gives everyone their own.
+  Each one answers what it changed and what it couldn't.
+- "What to Send" is for "My current bars": which of your bars go. Click casting (the game's own
+  Click Casting window) goes to everyone who isn't left as is, but only to your own class.
+- Nothing is sent by itself, and nothing changes in combat: a member in combat applies it
+  when the fight is over.
+- Only slots that differ change. An empty slot is emptied there too ("Also clear empty slots",
+  on by default). An action the member can't have leaves its slot as it is.
+- Macros go by name, so the member needs a macro with the same name; the text isn't sent. With
+  [MMT_Macros](MMT_Macros) one name can have its own text per class. Spells go as the rank the
+  member knows.
+- "When a layout arrives": apply at once (default) or ask first, per client.
+- `/mmtlayout undo` puts back what this character had before the last one (one step). Actions
+  that can't be sent, such as flyouts, don't come back.
+- Setups and scenarios are kept in the MMT profile of the account you build them on. "Sync to
+  team" copies them to the others and replaces theirs, so build them on one account.
+- Messages: `TLS:<id>:<data>` and the answer `TLA:<id>:<status>:<text>`; `TLB:<id>` asks a member
+  for its spells, `TLK:<id>:<data>` answers.
 
 ## License
 
