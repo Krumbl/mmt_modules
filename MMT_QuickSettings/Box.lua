@@ -67,7 +67,9 @@ local function ShowTip(button, t)
         if on then r, g, b = GOLD[1], GOLD[2], GOLD[3] end
         GameTooltip:AddDoubleLine((on and "> " or "   ") .. m.text, m.tip or "", r, g, b, 0.62, 0.62, 0.62)
     end
-    GameTooltip:AddLine("Left-click: next. Right-click: back. Sent to the team.", 0.62, 0.62, 0.62, true)
+    local hint = t.menu and "Click: pick from a list." or "Left-click: next. Right-click: back."
+    if not t.localOnly then hint = hint .. " Sent to the team." end
+    GameTooltip:AddLine(hint, 0.62, 0.62, 0.62, true)
     GameTooltip:AddLine(M.db.locked and "Shift-right-click for settings" or "Shift-drag to move, Shift-right-click for settings", 0.5, 0.5, 0.5, true)
     if InCombatLockdown() then GameTooltip:AddLine("Not in combat.", 1, 0.38, 0.38) end
     GameTooltip:Show()
@@ -92,6 +94,11 @@ local function MakeButton(i)
     b:SetScript("OnClick", function(self, mouse)
         if IsShiftKeyDown() then   -- Shift: moving or settings, never a step
             if mouse == "RightButton" then MMT.ToggleConfig("mod:QuickSettings") end
+            return
+        end
+        if self.toggle.menu then
+            GameTooltip:Hide()   -- it would cover the list
+            mod.OpenMenu(self.toggle, self)
             return
         end
         mod.Step(self.toggle, mouse == "RightButton" and -1 or 1)

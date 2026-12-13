@@ -15,6 +15,11 @@
 --       get   = function() return value end,
 --       set   = function(value) ... end,   -- here and on every client that receives it
 --       event = "FOLLOW_MODE_CHANGED",     -- optional core callback that redraws the box
+--       menu  = true,                      -- optional: a click opens a list to pick from
+--                                          -- instead of stepping (a change that costs much);
+--                                          -- picking the current one sets it again
+--       localOnly = true,                  -- optional: set runs on this client only, no
+--                                          -- message (set does its own sending)
 --   }
 --
 -- Message:
@@ -64,23 +69,37 @@ function mod.ModeOf(t)
     return list[mod.ModeIndex(t, t.get()) or 1]
 end
 
+-- sets a mode here and, unless the toggle is localOnly, on the team
+function mod.Set(t, value)
+    -- again here: combat can start while a list is open
+    if InCombatLockdown() then MMT.Print("Quick Settings: not in combat.") return end
+    t.set(value)
+    if not t.localOnly then MMT.SendToTeam(("QSET:%s:%s"):format(t.id, value), true, "ALERT") end
+    mod.Refresh()
+end
+
 -- one step forward (+1) or back (-1), here and on the team
 function mod.Step(t, delta)
     if InCombatLockdown() then MMT.Print("Quick Settings: not in combat.") return end
     local list = Modes(t)
     if #list == 0 then return end
     local i = mod.ModeIndex(t, t.get()) or 1
-    local value = list[(i - 1 + delta) % #list + 1].value
-    t.set(value)
-    MMT.SendToTeam(("QSET:%s:%s"):format(t.id, value), true, "ALERT")
-    mod.Refresh()
+    mod.Set(t, list[(i - 1 + delta) % #list + 1].value)
+end
+
+-- a list of the modes at the button; nothing changes until one is picked
+function mod.OpenMenu(t, button)
+    if InCombatLockdown() then MMT.Print("Quick Settings: not in combat.") return end
+    local list = Modes(t)
+    if #list == 0 then return end
+    MMT.UI.OpenList(button, list, t.get(), function(value) mod.Set(t, value) end)
 end
 
 M:Listen("TEAM_MESSAGE", function(key, sender, text)
     local id, value = text:match("^QSET:([^:]+):(.+)$")
     if not id then return end
     local t = byId[id]
-    if not t or not mod.ModeIndex(t, value) then
+    if not t or t.localOnly or not mod.ModeIndex(t, value) then
         M:Debug("QSET from %s: unknown %s=%s", tostring(key), tostring(id), tostring(value))
         return
     end

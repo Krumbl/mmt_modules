@@ -19,6 +19,8 @@ account of your team, restart the game, then switch them on in `/mmt` > Modules.
 ![Quick Settings: the Follow button and its tooltip with the three modes](media/quicksettings.png)
 
 - Left-click a button: the next mode; right-click: back. Greyed out in combat.
+- A button whose change costs much opens a list to pick from instead, such as "Layout" from
+  [MMT_TeamLayout](MMT_TeamLayout).
 - A click sends the setting to the whole team (message `QSET:<id>:<value>`), so every
   window with the module takes it over.
 - Shift + drag moves the box, Shift-right-click opens its settings. Each button can be
@@ -34,6 +36,8 @@ MMT.AddQuickToggle{
     modes = { { value = "A", text = "A" }, { value = "B", text = "B" } },
     get   = function() return value end,
     set   = function(v) ... end,      -- runs here and on every client that receives it
+    menu  = true,                     -- optional: a click opens a list instead of stepping
+    localOnly = true,                 -- optional: set runs here only, nothing is sent
 }
 ```
 
@@ -95,6 +99,8 @@ Layout, or `/mmtlayout`. **Install it on every account.**
   everyone on DPS. Each character gets a setup, your current bars, or is left as it is.
 - **Send now** (`/mmtlayout send`, or `/mmtlayout send Dungeon`) gives everyone their own.
   Each one answers what it changed and what it couldn't.
+- With [MMT_QuickSettings](MMT_QuickSettings), the "Layout" button in its box opens a list of the
+  scenarios. Picking one sends it at once; picking the current one sends it again.
 - "What to Send" is for "My current bars": which of your bars go. Click casting (the game's own
   Click Casting window) goes to everyone who isn't left as is, but only to your own class.
 - Nothing is sent by itself, and nothing changes in combat: a member in combat applies it

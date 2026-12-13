@@ -6,6 +6,7 @@
 ## X-Repository: https://github.com/Krumbl/mmt_modules
 ## X-License: GPL-3.0
 ## Dependencies: MMT
+## OptionalDeps: MMT_QuickSettings
 ## DefaultState: disabled
 ## X-MMT-DefaultState: disabled
 ## X-MMT-Module: 1

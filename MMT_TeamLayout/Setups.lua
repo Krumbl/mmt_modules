@@ -22,6 +22,7 @@ local MAX_NAME = 24
 local function Changed()
     MMT.RefreshConfig()
     if mod.RefreshEditor then mod.RefreshEditor() end
+    MMT.Fire("TEAM_LAYOUT_CHANGED")   -- the Quick Settings button
 end
 
 -- after login, a profile change or a sync
@@ -216,4 +217,34 @@ function mod.DeleteScenario()
     end
     M.db.scenarios[name] = nil
     mod.SelectScenario(mod.DEFAULT_SCENARIO)
+end
+
+---------------------------------------------------------------------------
+-- The button in the Quick Settings box: picks a scenario and sends it.
+-- A list, not a step per click, as every send changes the whole team's bars.
+-- localOnly: the team gets the layout itself, not the choice.
+---------------------------------------------------------------------------
+if MMT.AddQuickToggle then
+    MMT.AddQuickToggle{
+        id = "teamlayout",
+        label = "Layout",
+        title = "Team Layout: send a scenario",
+        tip = "Opens a list of the scenarios; the one you pick is sent to the team (Team Layout module).",
+        menu = true,
+        localOnly = true,
+        modes = function()
+            local list = {}
+            for _, name in ipairs(M.db and mod.ScenarioNames() or {}) do
+                list[#list + 1] = { value = name, text = name }
+            end
+            return list
+        end,
+        get = function() return M.db and M.db.scenario end,
+        set = function(name)
+            if not M.enabled then MMT.Print("Team Layout: the module is switched off (/mmt > Modules).") return end
+            mod.SelectScenario(name)
+            mod.Send()
+        end,
+        event = "TEAM_LAYOUT_CHANGED",
+    }
 end
