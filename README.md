@@ -12,7 +12,7 @@ account of your team, restart the game, then switch them on in `/mmt` > Modules.
 | Module | What it does |
 |---|---|
 | [MMT_QuickSettings](MMT_QuickSettings) | A small box on screen that switches team settings with one click. Starts with the follow mode (Train / Leader / Party). |
-| [MMT_TeamWatch](MMT_TeamWatch) | See what the team is doing: cast bars on the party frames and their recent abilities next to them. |
+| [MMT_PartyWatch](MMT_PartyWatch) | See what the team is doing: cast bars on the party frames and their recent abilities next to them. |
 | [MMT_Macros](MMT_Macros) | Macros per class and zone with team variables, written in a file outside the game ([MMT_MyMacros](MMT_MyMacros)). |
 | [MMT_TeamLayout](MMT_TeamLayout) | Action bars for the whole team: store setups (healer, tank, ...) and send each character its own, or send your current bars and click casting. |
 
@@ -58,9 +58,12 @@ MMT.AddQuickToggle{
 says in chat what is missing, shows the box on every client, and the Follow button does
 nothing.
 
-## MMT_TeamWatch
+## MMT_PartyWatch
 
-![Team Watch: cast bars on the party frames, recent abilities to their left](media/teamwatch.png)
+![Party Watch: cast bars on the party frames, recent abilities to their left](media/partywatch.png)
+
+Called Team Watch (`MMT_TeamWatch`) up to 0.1.0. When updating, delete the old folder and switch Party
+Watch on in `/mmt` > Modules; your settings move over by themselves.
 
 - **Cast bars** on each party frame: on the frame (over the power bar), below or above it;
   spell icon left, right or off; spell name, time left, "Interrupted"; height, width,
@@ -82,7 +85,7 @@ nothing.
 - The combat log is reserved for the Blizzard UI on this client, so casts come from the unit
   spell cast events. Party members' spell IDs are secret there; they go straight to the bars
   and icons. The game sends no event at all for a party member's instant spell, so each
-  character's Team Watch sends the spells it finished to the team (message
+  character's Party Watch sends the spells it finished to the team (message
   `TWI:<id>,c<id>,...`, at most one a second): an instant adds its icon, a cast-time spell
   (`c`) names the icon the game event already showed, so the ignore list can remove it.
   **Install it on every account.**

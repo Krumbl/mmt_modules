@@ -1,4 +1,4 @@
--- Team Watch: the recent abilities of one member, a row of spell icons
+-- Party Watch: the recent abilities of one member, a row of spell icons
 -- beside its frame. The newest sits next to the frame (gold edge); each new
 -- one pushes the others one step out, sliding. An icon holds, then fades
 -- over the "Fade after" time; past "Icons shown" it slides out and goes.
@@ -50,7 +50,7 @@ local function NewIcon(s)
     b:SetScript("OnClick", function(self)
         if not IsShiftKeyDown() or not self.entry then return end
         local name = mod.Plain(self.entry.name)
-        if not name then MMT.Print("Team Watch: the spell's name is hidden in combat, try again after.") return end
+        if not name then MMT.Print("Party Watch: the spell's name is hidden in combat, try again after.") return end
         mod.AddIgnored(name, self.entry.texture)
     end)
     return b
@@ -102,7 +102,7 @@ local function OnUpdate(s, dt)
 end
 
 function Act.New(unit)
-    local s = CreateFrame("Frame", "MMTTeamWatchActivity_" .. unit, UIParent)
+    local s = CreateFrame("Frame", "MMTPartyWatchActivity_" .. unit, UIParent)
     s.unit = unit
     s.entries, s.pool = {}, {}
     s:SetSize(1, 1)
@@ -151,7 +151,7 @@ function Act.Add(s, spellID, cut, texture, name)
     local key = mod.KeyOf(s.unit)
     local e = { icon = icon, born = GetTime(), pos = -0.99, cut = cut, spellID = spellID, name = name, texture = texture,
         who = key and MMT.ShownName(key) or mod.Plain((UnitName(s.unit))) }
-    -- hidden spell (a party member's cast-time spell): the caster's Team Watch
+    -- hidden spell (a party member's cast-time spell): the caster's Party Watch
     -- names it a moment later (Act.Resolve)
     -- (an interrupted cast never finished: the caster sends nothing for it)
     e.unresolved = (mod.IsSecret(spellID) and not cut) or nil

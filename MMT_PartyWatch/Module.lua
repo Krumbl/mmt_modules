@@ -1,4 +1,4 @@
--- MMT module: Team Watch.
+-- MMT module: Party Watch.
 --
 -- See what the team is doing: a cast bar on each party frame and the
 -- abilities each member used last, as icons next to the frame that slide
@@ -20,9 +20,28 @@
 local _, mod = ...
 local MMT = MMT
 
+-- Was called Team Watch (MMT_TeamWatch) up to 0.1.0: its settings move to the new name, in
+-- every profile. Runs while the file loads, so before MMT fills in the defaults.
+local function Move(t, old, new)
+    if type(t) ~= "table" or t[old] == nil then return end
+    if type(t[new]) == "table" and type(t[old]) == "table" then
+        for k, v in pairs(t[old]) do if t[new][k] == nil then t[new][k] = v end end
+    elseif t[new] == nil then
+        t[new] = t[old]
+    end
+    t[old] = nil
+end
+if type(MMTDB) == "table" then
+    Move(MMTDB.moduleData, "TeamWatch", "PartyWatch")
+    for _, p in pairs(type(MMTDB.profiles) == "table" and MMTDB.profiles or {}) do
+        Move(p.modules, "TeamWatch", "PartyWatch")
+        Move(type(p.teamWindows) == "table" and p.teamWindows.except, "teamwatch", "partywatch")   -- where it shows
+    end
+end
+
 local M = MMT.NewModule({
-    name = "TeamWatch",
-    title = "Team Watch",
+    name = "PartyWatch",
+    title = "Party Watch",
     description = "See what the team is doing: cast bars on the party frames and their recent abilities next to them.",
     sync = true,
     positions = { "point" },
@@ -165,10 +184,10 @@ function mod.AddIgnored(text, icon)
         local ok, info = pcall(C_Spell.GetSpellInfo, text)
         if ok and type(info) == "table" and type(mod.Plain(info.name)) == "string" then name = info.name end
     end
-    if not name then MMT.Print("Team Watch: no spell with the ID %s.", text) return nil end
+    if not name then MMT.Print("Party Watch: no spell with the ID %s.", text) return nil end
     M.db.ignore[name] = true
     M.db.ignoreIcons[name] = mod.Plain(icon) or mod.IconFor(id or name)
-    MMT.Print("Team Watch: %s won't show any more (settings, Recent Activity).", name)
+    MMT.Print("Party Watch: %s won't show any more (settings, Recent Activity).", name)
     if mod.RefreshPage then mod.RefreshPage() end
     return name
 end

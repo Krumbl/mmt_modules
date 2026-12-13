@@ -1,4 +1,4 @@
--- Team Watch: settings page (under MODULES in /mmt), three tabs:
+-- Party Watch: settings page (under MODULES in /mmt), three tabs:
 -- Cast Bars, Recent Activity, Frames and Members.
 
 local _, mod = ...
@@ -134,7 +134,7 @@ M.Page = function(_, page)
         for name in pairs(M.db.ignore) do M.db.ignore[name] = false end
         Render()
     end)
-    I:Note("Or Shift-click an icon on screen. A party member's cast-time spell is removed once its Team Watch names it (a moment after).")
+    I:Note("Or Shift-click an icon on screen. A party member's cast-time spell is removed once its Party Watch names it (a moment after).")
 
     local _, B = H.Tile(p, X2, 0, W, 330, "Icons", "Interface\\Icons\\INV_Misc_Gear_01")
     local gn2, sn2 = Opt("actCount")
@@ -171,7 +171,7 @@ M.Page = function(_, page)
     MMT.UI.Tooltip(leadBtn, "Lead window only", "Opens \"Team windows: exceptions\": choose whether the cast bars and recent abilities show on every client or only on the lead client (the FTL leader, else the group leader). The setting for all team windows is on the core's FTL page (\"Team windows show on\").")
     local gsi, ssi = Opt("sendInstants")
     F:Check("Send my casts to the team", gsi, ssi,
-        "The game gives no event for a party member's instant spells and hides the name of their cast-time spells, so each character's Team Watch sends the spells it finished (at most one message a second). Off: the others don't see this character's instants, and can't ignore its cast-time spells.")
+        "The game gives no event for a party member's instant spells and hides the name of their cast-time spells, so each character's Party Watch sends the spells it finished (at most one message a second). Off: the others don't see this character's instants, and can't ignore its cast-time spells.")
     local glk, slk = Opt("locked")
     F:Check("Lock the free-standing column", glk, slk)
     F:Button("Reset its position", function() M.db.point = { unpack(M.defaults.point) } mod.Layout() end)

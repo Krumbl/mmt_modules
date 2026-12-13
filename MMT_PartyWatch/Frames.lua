@@ -1,4 +1,4 @@
--- Team Watch: which frame each unit's cast bar and activity row sit on,
+-- Party Watch: which frame each unit's cast bar and activity row sit on,
 -- the free-standing column for units without one, the cast events, and the
 -- test mode.
 --
@@ -73,16 +73,16 @@ local function FindFrame(unit)
 end
 
 -- on this client? The team windows setting (every client / lead client only), party only
-if MMT.TeamWindow then MMT.TeamWindow("teamwatch", "Team Watch bars") end   -- not in older MMTs: every client
+if MMT.TeamWindow then MMT.TeamWindow("partywatch", "Party Watch bars") end   -- not in older MMTs: every client
 function mod.ShownHere()
     if IsInRaid() then return false end
-    return not MMT.ShowHere or MMT.ShowHere("teamwatch")
+    return not MMT.ShowHere or MMT.ShowHere("partywatch")
 end
 
 ---------------------------------------------------------------------------
 -- The free-standing column: a slot with the name per unit, Shift + drag moves it
 ---------------------------------------------------------------------------
-local column = CreateFrame("Frame", "MMTTeamWatchColumn", UIParent)
+local column = CreateFrame("Frame", "MMTPartyWatchColumn", UIParent)
 column:SetSize(150, 28)
 column:SetClampedToScreen(true)
 column:SetMovable(true)
@@ -130,10 +130,10 @@ local function Slot(i, unit)
         s:RegisterForClicks("RightButtonUp")
         s:SetScript("OnDragStart", StartMove)
         s:SetScript("OnDragStop", StopMove)
-        s:SetScript("OnClick", function() if IsShiftKeyDown() then MMT.ToggleConfig("mod:TeamWatch") end end)
+        s:SetScript("OnClick", function() if IsShiftKeyDown() then MMT.ToggleConfig("mod:PartyWatch") end end)
         s:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:AddLine("Team Watch")
+            GameTooltip:AddLine("Party Watch")
             GameTooltip:AddLine(M.db.locked and "Shift-right-click for settings" or "Shift-drag to move, Shift-right-click for settings",
                 0.62, 0.62, 0.62, true)
             GameTooltip:Show()

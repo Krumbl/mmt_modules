@@ -1,4 +1,4 @@
--- Team Watch: one cast bar (a frame with the spell icon and a StatusBar).
+-- Party Watch: one cast bar (a frame with the spell icon and a StatusBar).
 -- Placed on, below or above a party frame (Frames.lua says which one).
 -- Readable cast times drive the bar from an OnUpdate, with the time left as
 -- text; secret ones go to the game's own timer (SetTimerDuration, as HUF
@@ -23,7 +23,7 @@ local START = { UNIT_SPELLCAST_START = true, UNIT_SPELLCAST_CHANNEL_START = true
     UNIT_SPELLCAST_CHANNEL_UPDATE = true }
 
 function Cast.New(unit)
-    local c = CreateFrame("Frame", "MMTTeamWatchCast_" .. unit, UIParent)
+    local c = CreateFrame("Frame", "MMTPartyWatchCast_" .. unit, UIParent)
     c.unit = unit
     c:Hide()
     c.bg = c:CreateTexture(nil, "BACKGROUND")
