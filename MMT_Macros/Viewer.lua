@@ -292,7 +292,7 @@ function mod.BuildViewer(panel, height)
         local editable = row ~= nil and row.entry ~= nil
         for _, w in ipairs({ area, save, undo, swap }) do w:SetShown(editable) end
         drag:SetShown(row ~= nil and row.used)
-        version:SetShown(row ~= nil and not row.account)   -- made in game: character tab only
+        version:SetShown(row ~= nil and row.account)   -- made in game: General tab only
         change:SetShown(editable and row.entry.own ~= nil)
         if not row then return end
         title:SetText(("%s  %s%s, from \"%s\"%s|r"):format(mod.Plain(row.name), ForWhom(row), GREY,

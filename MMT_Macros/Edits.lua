@@ -8,6 +8,8 @@
 --
 -- Macros made in the game are in M.db.own, with the fields of an entry in the
 -- file. They are a set of their own, so everything else treats them alike.
+-- They all go on the General tab, which has room for far more than a
+-- character's 18.
 
 local _, mod = ...
 local MMT = MMT
@@ -80,6 +82,7 @@ function mod.LoadOwn()
     for i, stored in ipairs(M.db.own) do
         local e, problem = mod.Check(stored)
         if e then
+            e.account = true
             e.own = stored
             e.id = mod.EntryId(set.name, e)
             set.entries[#set.entries + 1] = e
@@ -112,8 +115,8 @@ function mod.SaveOwn(fields, e)
             if other.name == new.name and not (old and other.own == old) then
                 if other.class == new.class and other.spec == new.spec and other.zone == new.zone then
                     return nil, ("There is one with this name, class, spec and zone already (%s)."):format(set.name)
-                elseif other.account then
-                    return nil, ("%s is on the General tab (%s): take another name."):format(new.name, set.name)
+                elseif not other.account then
+                    return nil, ("%s is on the character tab (%s): take another name."):format(new.name, set.name)
                 end
             end
         end
