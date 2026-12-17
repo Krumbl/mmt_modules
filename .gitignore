@@ -5,3 +5,4 @@ Thumbs.db
 
 # your own macros (a copy of Macros.example.lua)
 MMT_MyMacros/Macros.lua
+MMT_MyMacros/Macros.before-*.lua
