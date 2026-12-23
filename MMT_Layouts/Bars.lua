@@ -111,7 +111,11 @@ local NUMERIC = { s = true, S = true, i = true, M = true }
 
 function mod.ActionText(action)
     local kind, v = action:sub(1, 1), action:sub(2)
-    if kind == "s" or kind == "S" then return mod.SpellText(tonumber(v))
+    if kind == "s" then
+        -- a pinned rank says which (Spells.lua)
+        local rank = mod.RankText and mod.RankText(tonumber(v))
+        return rank and ("%s (%s)"):format(mod.SpellText(tonumber(v)), rank) or mod.SpellText(tonumber(v))
+    elseif kind == "S" then return mod.SpellText(tonumber(v))
     elseif kind == "i" then return C_Item.GetItemNameByID(tonumber(v)) or ("item " .. v)
     elseif kind == "m" then return "macro " .. v
     elseif kind == "M" then return "mount " .. v

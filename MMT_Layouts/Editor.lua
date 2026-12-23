@@ -158,6 +158,56 @@ local function StartDrag(action)
     mod.RefreshEditor()
 end
 
+-- the spell ID of a spell action, and whether its rank is pinned ("s"); nil: no spell
+local function SpellOf(action)
+    local kind, v = action and action:sub(1, 1), action and tonumber(action:sub(2))
+    if v and (kind == "s" or kind == "S") then return v, kind == "s" end
+end
+
+-- The game only knows a spell's rank text once its data is loaded, which for
+-- spells of another class often isn't so yet: asked for on hover, and the open
+-- menu fills in as it arrives (SPELL_DATA_LOAD_RESULT below).
+local RequestLoad = C_Spell and C_Spell.RequestLoadSpellData
+local function LoadRanks(id)
+    if not RequestLoad then return end
+    for _, r in ipairs(mod.RanksOf(id)) do
+        if not mod.RankText(r) then pcall(RequestLoad, r) end
+    end
+end
+
+local function RankItems(id)
+    local items = { { value = "HIGHEST", text = "Highest rank" } }
+    for _, r in ipairs(mod.RanksOf(id)) do
+        items[#items + 1] = { value = "s" .. r, text = mod.RankText(r) or ("Spell " .. r) }
+    end
+    return items
+end
+
+local rankMenu       -- { b, id } of the open rank menu
+-- the rank choice of a spell on a button: highest, or one rank
+local function PickRank(b)
+    local s = mod.CurrentSetup()
+    local action = s and s.slots[b.slot]
+    local id, pinned = SpellOf(action)
+    if not id then return end
+    LoadRanks(id)
+    rankMenu = { b = b, id = id }
+    UI.OpenList(b.rank, RankItems(id), pinned and action or "HIGHEST", function(value)
+        Put(b.slot, value == "HIGHEST" and "S" .. id or value)
+    end)
+end
+
+M:On("SPELL_DATA_LOAD_RESULT", function()
+    local list = _G.MMTDropdownList        -- MMT's one popup list
+    if rankMenu and list and list:IsShown() and list.owner == rankMenu.b.rank then
+        list.items = RankItems(rankMenu.id)
+        list:Render()
+    end
+    if window and window:IsShown() then
+        for _, b in ipairs(window.slots) do b:ShowRank(b:IsMouseOver()) end
+    end
+end)
+
 -- b.slot: the slot it shows, set by the view
 local function MakeSlot(parent)
     local b = CreateFrame("Button", nil, parent)
@@ -175,6 +225,47 @@ local function MakeSlot(parent)
     local hl = b:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints()
     hl:SetColorTexture(1, 1, 1, 0.15)
+
+    -- the rank in the top right corner: "R3" when pinned, "max" while the mouse
+    -- is on a spell that goes as the highest rank. Click: choose.
+    local rank = CreateFrame("Button", nil, b)
+    rank:SetSize(20, 13)
+    rank:SetPoint("TOPRIGHT", 0, 0)
+    rank:SetFrameLevel(b:GetFrameLevel() + 3)
+    UI.Fill(rank, 0, 0, 0, 0.7)
+    rank.text = rank:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    rank.text:SetPoint("CENTER", 0, 0)
+    rank:SetScript("OnClick", function() PickRank(b) end)
+    rank:SetScript("OnReceiveDrag", function() Drop(b.slot) end)
+    rank:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Rank")
+        GameTooltip:AddLine("Click to choose: the highest rank the member knows (keeps up as it levels), or one rank.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    rank:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+        b:ShowRank(b:IsMouseOver())
+    end)
+    rank:Hide()
+    b.rank = rank
+
+    -- hover: the mouse is on the button (shows "max")
+    function b:ShowRank(hover)
+        local s = mod.CurrentSetup()
+        local id, pinned = SpellOf(s and s.slots[self.slot])
+        local text
+        if id and pinned then
+            local n = mod.RankNumber(id)
+            text = n and ("R" .. n) or nil
+        elseif id and (hover or rank:IsMouseOver()) then
+            text = "max"
+        end
+        rank.text:SetText(text or "")
+        rank.text:SetTextColor(pinned and 1 or 0.7, pinned and 0.82 or 0.7, pinned and 0 or 0.7)
+        rank:SetWidth(math.max(16, (rank.text:GetStringWidth() or 0) + 6))
+        rank:SetShown(text ~= nil)
+    end
 
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:SetScript("OnClick", function(_, button)
@@ -197,11 +288,22 @@ local function MakeSlot(parent)
         else
             GameTooltip:SetText(action and mod.ActionText(action) or "Empty")
         end
+        local id, pinned = SpellOf(action)
+        if id then
+            GameTooltip:AddLine(pinned and "This rank; the member's own if it doesn't know it."
+                or "The highest rank the member knows.", 0.7, 0.7, 0.7, true)
+        end
         GameTooltip:AddLine(action and "Left-click: hold a copy, or place what you hold. Right-click: empty it."
+            .. (id and " Click the rank in the corner to choose another." or "")
             or "Click a macro or spell in the list, then here; or drag it here. Your own spells and items can be dragged in from the game's windows too.", 1, 1, 1, true)
         GameTooltip:Show()
+        if id then LoadRanks(id) end
+        self:ShowRank(true)
     end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    b:SetScript("OnLeave", function(self)
+        GameTooltip:Hide()
+        self:ShowRank(false)
+    end)
 
     function b:Update(s)
         local action = s and s.slots[b.slot]
@@ -214,6 +316,7 @@ local function MakeSlot(parent)
             self.name:SetText(action and action:sub(1, 1) == "m" and mod.MacroLabel(action:sub(2)) or "")
             self.name:SetTextColor(1, 1, 1)
         end
+        self:ShowRank(self:IsMouseOver())
     end
     return b
 end
@@ -511,6 +614,7 @@ function mod.ToggleEditor()
     window:SetScale(MMT.ConfigScale and MMT.ConfigScale() or 1)
     window:Show()
     window:Raise()
+    mod.RefreshSpells()
     mod.RefreshEditor()
 end
 

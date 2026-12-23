@@ -209,6 +209,9 @@ Layouts on in `/mmt` > Modules; your setups and scenarios move over by themselve
   buttons it goes on; right-click empties a button. Spells and items can be dragged in too.
   The dropdown above the list switches from your macros to the spells of any team member, e.g.
   your priest's while you play a druid. They go as the highest rank the character knows.
+  A spell from your own spellbook or bars keeps its rank: the button shows it ("R3") in the
+  corner. Click it to choose another rank or "Highest rank"; hovering a spell that goes as the
+  highest shows "max" there, to pin one.
   "Copy my bars" fills the bars ticked in the setup with your own buttons. Building one doesn't touch your own bars.
 - A setup only touches the bars that are ticked in it. "Use Bar 1 in stances and forms too"
   also puts Bar 1 on the bars a warrior, druid, rogue or priest sees in a stance, form or stealth.

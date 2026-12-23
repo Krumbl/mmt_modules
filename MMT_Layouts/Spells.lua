@@ -6,7 +6,7 @@
 --
 -- Messages (whispers):
 --   TLB:<id>                   "what is in your spellbook?"
---   TLK:<id>:<serialized { [n] = { spell ID, name } }>
+--   TLK:<id>:<serialized { [n] = { spell ID, name, { rank IDs } } }>
 
 local _, mod = ...
 local MMT = MMT
@@ -45,13 +45,19 @@ local function EachSpell(fn)
     end
 end
 
--- { { id, name }, ... } by name
+-- { { id, name, ranks }, ... } by name; id: the last rank in the book, ranks:
+-- the IDs of all its ranks there, in book order
 function mod.OwnSpells()
     local byName, list = {}, {}
     EachSpell(function(id, name)
         if type(id) ~= "number" or type(name) ~= "string" or name == "" then return end
-        if byName[name] then byName[name][1] = id return end
-        byName[name] = { id, name }
+        local s = byName[name]
+        if s then
+            s[1] = id
+            s[3][#s[3] + 1] = id
+            return
+        end
+        byName[name] = { id, name, { id } }
         list[#list + 1] = byName[name]
     end)
     table.sort(list, function(a, b) return a[2] < b[2] end)
@@ -59,9 +65,52 @@ function mod.OwnSpells()
 end
 
 ---------------------------------------------------------------------------
+-- Ranks
+---------------------------------------------------------------------------
+local Subtext = C_Spell and C_Spell.GetSpellSubtext or GetSpellSubtext
+
+-- "Rank 3", or nil for a spell without ranks
+function mod.RankText(id)
+    local text = Subtext and MMT.Safe(Subtext, id)
+    return type(text) == "string" and text:find("%d") and text or nil
+end
+
+local function RankNumber(id)
+    local text = mod.RankText(id)
+    return text and tonumber(text:match("(%d+)"))
+end
+mod.RankNumber = RankNumber
+
+-- every rank of the spell that this character or a member's list knows,
+-- lowest first: { id, ... }
+function mod.RanksOf(id)
+    local name = C_Spell.GetSpellName(id)
+    local seen, ids = { [id] = true }, { id }
+    local function Add(s)
+        if s[2] ~= name then return end
+        for _, r in ipairs(type(s[3]) == "table" and s[3] or { s[1] }) do
+            if not seen[r] then seen[r], ids[#ids + 1] = true, r end
+        end
+    end
+    if name then
+        for _, s in ipairs(mod.OwnSpells()) do Add(s) end
+        for _, list in pairs(M.store.spells or {}) do
+            for _, s in ipairs(list) do Add(s) end
+        end
+    end
+    table.sort(ids, function(a, b)
+        local ra, rb = RankNumber(a), RankNumber(b)
+        if ra and rb and ra ~= rb then return ra < rb end
+        return a < b
+    end)
+    return ids
+end
+
+---------------------------------------------------------------------------
 -- Asking a member
 ---------------------------------------------------------------------------
 local asked = {}           -- [team key] = id of the open question
+local fresh = {}           -- [team key] = true: answered since login
 mod.spellNotes = {}        -- [team key] = what to say instead of, or above, the list
 
 local function Refresh() if mod.RefreshEditor then mod.RefreshEditor() end end
@@ -72,7 +121,8 @@ function mod.SpellsOf(key)
     return M.store.spells and M.store.spells[key]
 end
 
-function mod.AskSpells(key)
+-- quiet: no line in chat when no answer comes (the editor asking by itself)
+function mod.AskSpells(key, quiet)
     if MMT.IsSelf(key) or asked[key] then return end
     if not MMT.IsOnline(key) then
         mod.spellNotes[key] = mod.SpellsOf(key) and "offline, from last time" or "offline"
@@ -87,10 +137,23 @@ function mod.AskSpells(key)
         if asked[key] ~= id then return end
         asked[key] = nil
         mod.spellNotes[key] = "no answer"
-        MMT.Print("Layouts: no spells from %s yet. Is this module version on there? In combat it answers afterwards.", MMT.ShownName(key))
+        if not quiet then
+            MMT.Print("Layouts: no spells from %s yet. Is this module version on there? In combat it answers afterwards.", MMT.ShownName(key))
+        end
         Refresh()
     end)
     Refresh()
+end
+
+-- When the editor opens: asks every online member not yet asked since login,
+-- so the lists (and their ranks, for the rank menu) are up to date.
+function mod.RefreshSpells()
+    for _, key in ipairs(MMT.SortedMembers()) do
+        if not MMT.IsSelf(key) and not fresh[key] and MMT.IsOnline(key) then
+            fresh[key] = true          -- once per login, also without an answer
+            mod.AskSpells(key, true)
+        end
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -109,7 +172,13 @@ local function ReadList(body)
     for _, s in ipairs(data) do
         if type(s) ~= "table" or type(s[1]) ~= "number" or s[1] % 1 ~= 0 or s[1] < 1
             or type(s[2]) ~= "string" then return nil end
-        list[#list + 1] = { s[1], (s[2]:gsub("|", "")) }
+        -- its ranks: from 0.6.0 on; older ones send only the last
+        local ranks = {}
+        for _, r in ipairs(type(s[3]) == "table" and s[3] or {}) do
+            if type(r) == "number" and r % 1 == 0 and r >= 1 then ranks[#ranks + 1] = r end
+        end
+        if #ranks == 0 then ranks[1] = s[1] end
+        list[#list + 1] = { s[1], (s[2]:gsub("|", "")), ranks }
     end
     return list
 end
@@ -127,6 +196,7 @@ M:Listen("TEAM_MESSAGE", function(key, sender, text)
     if list then
         M.store.spells = M.store.spells or {}
         M.store.spells[key] = list
+        fresh[key] = true
         mod.spellNotes[key] = #list == 0 and "it has no spells" or nil
     else
         mod.spellNotes[key] = "could not read its spells"
