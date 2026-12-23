@@ -180,15 +180,46 @@ M.Page = function(_, page)
     F:Button("Test (20 s)", function() mod.Test() end)
     F:Note("A frame missing (e.g. your own character without a party frame) goes to the free-standing column.")
 
-    local _, T = H.Tile(p, X2, 0, W, 330, "Members", "Interface\\Icons\\INV_Misc_Note_01")
-    for _, key in ipairs(MMT.SortedMembers()) do
-        T:Check(MMT.ShownName(key),
-            function() return mod.MemberOn(key) end,
-            function(v)
-                if v then M.db.members[key] = nil else M.db.members[key] = false end   -- false: off
-                mod.Layout()
-            end)
-    end
+    -- one checkbox per team member, redrawn when the team changes (the core calls
+    -- page.OnRefresh then), so a member added later shows without a reload. More
+    -- members than fit in the tile go into more columns.
+    local MEM_H = 330
+    local mt, T = H.Tile(p, X2, 0, W, MEM_H, "Members", "Interface\\Icons\\INV_Misc_Note_01")
+    local TOP, checks, keys = T.y, {}, {}
+    local FIT = math.max(1, math.floor((MEM_H + TOP - 8) / UI.ROW) - 1)   -- rows, one kept for "Others"
     local go, so = Opt("others")
-    T:Check("Others in the group (not in the team)", go, so)
+    local others = T:Check("Others in the group (not in the team)", go, so)
+    local function RenderMembers()
+        wipe(keys)
+        for i, key in ipairs(MMT.SortedMembers()) do keys[i] = key end
+        local cols = math.max(1, math.ceil(#keys / FIT))
+        local rows = math.ceil(#keys / cols)   -- even columns
+        local colW = T.width / cols
+        for i, key in ipairs(keys) do
+            local cb = checks[i]
+            if not cb then
+                cb = UI.Check(mt, T.width, "",
+                    function() return keys[i] and mod.MemberOn(keys[i]) end,
+                    function(v)
+                        local k = keys[i]
+                        if not k then return end
+                        if v then M.db.members[k] = nil else M.db.members[k] = false end   -- false: off
+                        mod.Layout()
+                    end)
+                checks[i] = cb
+            end
+            local col, row = math.floor((i - 1) / rows), (i - 1) % rows
+            cb:ClearAllPoints()
+            cb:SetPoint("TOPLEFT", mt, "TOPLEFT", T.x + col * colW, TOP - row * UI.ROW)
+            cb:SetWidth(colW - 8)
+            cb.label:SetText(MMT.ShownName(key))
+            cb.Refresh()
+            cb:Show()
+        end
+        for i = #keys + 1, #checks do checks[i]:Hide() end
+        others:ClearAllPoints()
+        others:SetPoint("TOPLEFT", mt, "TOPLEFT", T.x, TOP - rows * UI.ROW)
+    end
+    page.OnRefresh = RenderMembers
+    RenderMembers()
 end

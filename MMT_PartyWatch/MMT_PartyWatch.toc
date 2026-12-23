@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: MMT - Party Watch
 ## Notes: MMT module: see what the team is doing. Cast bars on the party frames and their recent abilities next to them.
-## Version: 0.3.0
+## Version: 0.3.1
 ## Author: Krumbl
 ## X-Repository: https://github.com/Krumbl/mmt_modules
 ## X-License: GPL-3.0
