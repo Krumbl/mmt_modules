@@ -200,10 +200,22 @@ local ev = CreateFrame("Frame")
 local EVENTS = { "UNIT_SPELLCAST_SUCCEEDED" }
 for _, e in ipairs(mod.Cast.EVENTS) do EVENTS[#EVENTS + 1] = e end
 
+local WasStarted   -- below, with the player's cast starts
+
 local function OnCastEvent(event, unit, castGUID, spellID, interruptedBy)
     local w = widgets[unit]
     if not w or not w.anchor then return end
     if event == "UNIT_SPELLCAST_SUCCEEDED" then
+        -- instants hidden: the player's own spell gets its icon only if a cast or
+        -- channel began with it (a moment later, as a channel's start may come after).
+        -- Party members' instants never get here: the game sends no event for them.
+        if unit == "player" and not M.db.actInstants then
+            local t = GetTime()
+            C_Timer.After(0.15, function()
+                if WasStarted(castGUID, spellID, t) then mod.Activity.Add(w.act, spellID, false) end
+            end)
+            return
+        end
         mod.Activity.Add(w.act, spellID, false)
         return
     end
@@ -225,16 +237,23 @@ end
 --                        have its icon from the game event; the ID names it,
 --                        and lets the ignore list remove it)
 -- At most one message a second (MMT's send queue allows ~10 quick ones, then
--- one a second, shared with the core). The sender filters only auto attacks:
--- the ignore list is the receiver's.
+-- one a second, shared with the core). The sender filters only auto attacks
+-- (the ignore list is the receiver's), and instants when "Show instant
+-- spells" is off. Nothing is sent in a messaging lockdown (see Locked).
 ---------------------------------------------------------------------------
 local started = {}      -- recent casts / channels of the player: { guid, spellID, t }
 local outbox = {}       -- spell IDs waiting to be sent
 local flushAt = 0
 
+-- messaging lockdown (boss encounter, Mythic+ run, PvP match): the core would
+-- hold the message and send it when it ends, and the receivers would show
+-- those casts as new. So they are dropped.
+local function Locked() return MMT.CommLocked ~= nil and MMT.CommLocked() end
+
 local function Flush()
     flushAt = 0
     if #outbox == 0 then return end
+    if Locked() then wipe(outbox) return end
     local msg = "TWI:" .. table.concat(outbox, ",")
     wipe(outbox)
     if IsInGroup() and not IsInRaid() then MMT.SendToTeam(msg, true, "NORMAL") end
@@ -246,7 +265,7 @@ local function NoteStart(castGUID, spellID)
 end
 
 -- a cast or channel that began with this spell: not an instant
-local function WasStarted(castGUID, spellID, t)
+function WasStarted(castGUID, spellID, t)
     local guid, id = mod.Plain(castGUID), mod.Plain(spellID)
     for _, s in ipairs(started) do
         if guid and s.guid == guid then return true end
@@ -256,13 +275,16 @@ local function WasStarted(castGUID, spellID, t)
 end
 
 local function PlayerSucceeded(castGUID, spellID)
-    if not M.db.sendInstants or not IsInGroup() or IsInRaid() then return end
+    if not M.db.sendInstants or not IsInGroup() or IsInRaid() or Locked() then return end
     local id = mod.Plain(spellID)
     if not id or mod.Ignored(id) then return end   -- no name: only the auto attack IDs
     local t = GetTime()
     -- a moment later, so a channel's start (it may come after) is known
     C_Timer.After(0.15, function()
-        outbox[#outbox + 1] = (WasStarted(castGUID, id, t) and "c" or "") .. id
+        local cast = WasStarted(castGUID, id, t)
+        -- instants hidden here: not sent either (the team shares this setting)
+        if not cast and not M.db.actInstants then return end
+        outbox[#outbox + 1] = (cast and "c" or "") .. id
         if #outbox >= 12 then Flush() return end
         if flushAt == 0 then
             flushAt = t
@@ -280,7 +302,7 @@ M:Listen("TEAM_MESSAGE", function(key, _, text)
             for cast, id in list:gmatch("(c?)(%d+)") do
                 id = tonumber(id)
                 if cast == "c" then mod.Activity.Resolve(w.act, id)
-                else mod.Activity.Add(w.act, id, false) end
+                elseif M.db.actInstants then mod.Activity.Add(w.act, id, false) end
             end
             return
         end

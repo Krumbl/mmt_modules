@@ -67,7 +67,7 @@ M.Page = function(_, page)
 
     -- Recent Activity ---------------------------------------------------------
     p = panels.act
-    local ACT_H = 196
+    local ACT_H = 240
     local _, A = H.Tile(p, 0, 0, W, ACT_H, "Recent Abilities", "Interface\\Icons\\Spell_Holy_MindVision")
     A:Check("Show recent abilities", Opt("actShow"))
     local gd, sd = Opt("actDirection")
@@ -79,6 +79,11 @@ M.Page = function(_, page)
     }, gd, sd)
     local gm, sm = Opt("actMarkInterrupt")
     A:Check("Show interrupted casts (red cross)", gm, sm)
+    local gsi, ssi = Opt("sendInstants")
+    A:Check("Send my casts to the team", gsi, ssi,
+        "The game gives no event for a party member's instant spells and hides the name of their cast-time spells, so each character's Party Watch sends the spells it finished (at most one message a second). Off: the others don't see this character's instants, and can't ignore its cast-time spells.")
+    local gins, sins = Opt("actInstants")
+    A:Check("Show instant spells", gins, sins, "Off: only cast-time spells and channels get icons, and this character no longer sends its instants to the team. To send nothing at all, switch off \"Send my casts to the team\" above.")
     local gc, sc = Opt("actCombatOnly")
     A:Check("Only in combat", gc, sc)
     local gtt, stt = Opt("actTooltips")
@@ -169,9 +174,6 @@ M.Page = function(_, page)
         if MMT.ToggleTeamWindowExceptions then MMT.ToggleTeamWindowExceptions(leadBtn) end
     end)
     MMT.UI.Tooltip(leadBtn, "Lead window only", "Opens \"Team windows: exceptions\": choose whether the cast bars and recent abilities show on every client or only on the lead client (the FTL leader, else the group leader). The setting for all team windows is on the core's FTL page (\"Team windows show on\").")
-    local gsi, ssi = Opt("sendInstants")
-    F:Check("Send my casts to the team", gsi, ssi,
-        "The game gives no event for a party member's instant spells and hides the name of their cast-time spells, so each character's Party Watch sends the spells it finished (at most one message a second). Off: the others don't see this character's instants, and can't ignore its cast-time spells.")
     local glk, slk = Opt("locked")
     F:Check("Lock the free-standing column", glk, slk)
     F:Button("Reset its position", function() M.db.point = { unpack(M.defaults.point) } mod.Layout() end)

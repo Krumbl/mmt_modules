@@ -84,6 +84,7 @@ local M = MMT.NewModule({
         actY = 0,
         actMarkInterrupt = true,
         actCombatOnly = false,
+        actInstants = true,     -- instant spells among the icons (party members': from their TWI messages)
         actTooltips = true,
         ignore = {              -- [spell name] = true; false: taken off the list
             ["Auto Attack"] = true, ["Attack"] = true, ["Auto Shot"] = true, ["Shoot"] = true,

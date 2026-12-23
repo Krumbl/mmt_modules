@@ -72,6 +72,8 @@ Watch on in `/mmt` > Modules; your settings move over by themselves.
 - **Recent activity**: the abilities each member used last, as icons beside the frame. The
   newest has a gold edge, older ones slide out and fade. Direction (left, right, up, down),
   icons shown, size, spacing, fade and slide time. A red cross marks an interrupted cast.
+  "Show instant spells" off: only cast-time spells and channels get icons, and instants
+  are no longer sent to the team.
   Default: to the left of the frame, sliding and fading.
 - Frames: HUF's party frames when HUF is loaded, else Blizzard's, else a free-standing
   column (Shift + drag). Party only; nothing shows in a raid.
@@ -89,7 +91,9 @@ Watch on in `/mmt` > Modules; your settings move over by themselves.
   character's Party Watch sends the spells it finished to the team (message
   `TWI:<id>,c<id>,...`, at most one a second): an instant adds its icon, a cast-time spell
   (`c`) names the icon the game event already showed, so the ignore list can remove it.
-  **Install it on every account.**
+  Nothing is sent while the game blocks addon messages (boss encounters, Mythic+ runs, PvP
+  matches): there, party members' instants don't show and their cast-time spells can't be
+  ignored. **Install it on every account.**
 - Bars and icons sit one frame strata above the party frame. Edit Mode reshuffles the party
   frames' levels within their own strata, and anything at that strata stopped drawing
   until a /reload.
