@@ -221,8 +221,10 @@ Layouts on in `/mmt` > Modules; your setups and scenarios move over by themselve
   Each one answers what it changed and what it couldn't.
 - With [MMT_QuickSettings](MMT_QuickSettings), the "Layout" button in its box opens a list of the
   scenarios. Picking one sends it at once; picking the current one sends it again.
-- "What to Send" is for "My current bars": which of your bars go. Click casting (the game's own
-  Click Casting window) goes to everyone who isn't left as is, but only to your own class.
+- The "My current bars" tile says which of your bars go to the members set to "My current bars",
+  as they are when you press Send now, and who gets them. A setup has its own bars.
+- "Sent with every layout": click casting (the game's own Click Casting window) goes to everyone
+  who isn't left as is, but only to your own class; "Also clear empty slots" counts for setups too.
 - Nothing is sent by itself, and nothing changes in combat: a member in combat applies it
   when the fight is over.
 - Only slots that differ change. An empty slot is emptied there too ("Also clear empty slots",
