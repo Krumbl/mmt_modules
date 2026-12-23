@@ -215,6 +215,12 @@ Layouts on in `/mmt` > Modules; your setups and scenarios move over by themselve
 - A form can have buttons of its own: in the editor, "Show" > Druid forms (Bear, Cat, Moonkin),
   Warrior stances, Rogue stealth or Priest Shadowform. Only characters of that class take them, so
   one "Tank" setup can hold both bear and warrior buttons.
+- A setup can hold click casting too: "Show" > Click casting, a row per modifier (none, Shift,
+  Ctrl, Alt) and a button per mouse button. Drag spells, macros, Target or Open menu onto it, or
+  "Copy my clicks". With "Set click casting with this setup" ticked, it replaces the whole click
+  casting of everyone who gets the setup, of any class: build a priest's from the priest's spells
+  while you play the shaman. A spell or macro they don't have is left out; if they have none of
+  them, they keep their own.
 - **Scenarios** say who gets what, e.g. "Dungeon" with one healer and one tank, "Questing" with
   everyone on DPS. Each character gets a setup, your current bars, or is left as it is.
 - **Send now** (`/mmtlayout send`, or `/mmtlayout send Dungeon`) gives everyone their own.

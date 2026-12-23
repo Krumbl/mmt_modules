@@ -134,7 +134,7 @@ M.Page = function(_, page)
     if mod.clicksAvailable then
         local gc, sc = Opt("clicks")
         E:Check("Click casting", gc, sc,
-            "Your bindings of the game's Click Casting window go to every member who gets bars or a setup; they replace the member's own. Only members of your class take them over.")
+            "Your bindings of the game's Click Casting window go to every member who gets bars or a setup, unless the setup has click casting of its own; they replace the member's own. Only members of your class take them over.")
     end
     E:Note("Macros go by name, spells as the rank the member knows. What a member can't have leaves its slot as it is.")
     -- ends level with the left column, unless its text needs more

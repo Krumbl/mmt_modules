@@ -122,7 +122,7 @@ local function Plan()
         end
     end
 
-    local plan, empty = {}, {}
+    local plan, empty, clicksOf = {}, {}, {}
     for _, c in ipairs(choices) do
         local sections = {}
         if not MMT.IsSelf(c.key) then
@@ -130,14 +130,19 @@ local function Plan()
         end
         if c.setup then
             sections.bars = mod.SetupData(c.setup)
-            if not sections.bars and not empty[c.setup] then
+            -- the setup's own click casting replaces the sender's
+            if clicksOf[c.setup] == nil then
+                clicksOf[c.setup] = mod.SetupClickData and mod.SetupClickData(c.setup) or false
+            end
+            if clicksOf[c.setup] then sections.clicks = clicksOf[c.setup] end
+            if not sections.bars and not clicksOf[c.setup] and not empty[c.setup] then
                 empty[c.setup] = true
-                MMT.Print("Layouts: no bar is ticked in the setup \"%s\".", c.setup)
+                MMT.Print("Layouts: the setup \"%s\" has no bar ticked and no click casting.", c.setup)
             end
         end
         if next(sections) then
             plan[#plan + 1] = { key = c.key, sections = sections,
-                label = sections.bars and (c.setup or "my bars") or "click casting" }
+                label = c.setup or (sections.bars and "my bars" or "click casting") }
         end
     end
     return plan

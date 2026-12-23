@@ -3,6 +3,7 @@
 -- The list holds this character's macros, or the spells of a team member
 -- (Spells.lua). Click an entry to hold it, then click buttons to place it; or
 -- drag it there.
+-- "Show" > Click casting: the setup's click bindings, a row per modifier (Clicks.lua).
 -- It only edits M.db.setups, never the character's own bars.
 
 local _, mod = ...
@@ -25,6 +26,12 @@ for _, forms in ipairs(mod.FORM_VIEWS) do
     local view = { value = forms.class, label = forms.label, mod.BARS[1] }
     for _, bar in ipairs(forms) do view[#view + 1] = bar end
     VIEWS[#VIEWS + 1] = view
+end
+-- click casting: a row per modifier, a button per mouse button (Clicks.lua)
+if mod.clicksAvailable then
+    local clicks = { value = "CLICKS", label = "Click casting", clicks = true }
+    for _, row in ipairs(mod.CLICK_ROWS) do clicks[#clicks + 1] = row end
+    VIEWS[#VIEWS + 1] = clicks
 end
 local view = VIEWS[1]
 local GRID_H = #VIEWS[1] * (SIZE + GAP)   -- the tallest one
@@ -55,6 +62,14 @@ end
 local function Put(slot, action)
     local s = mod.CurrentSetup()
     if not s then return end
+    if action and mod.ClickButton(slot) and not action:match("^[sSmI]") then
+        MMT.Print("Layouts: only spells, macros, Target and Open menu go on a click.")
+        return
+    end
+    if action and not mod.ClickButton(slot) and action:sub(1, 1) == "I" then
+        MMT.Print("Layouts: Target and Open menu only go on a click (Show > Click casting).")
+        return
+    end
     s.slots[slot] = action
     mod.RefreshEditor()
 end
@@ -107,6 +122,10 @@ end
 -- { { action, name }, ... }
 local function Entries()
     local entries = {}
+    if view.clicks then
+        entries[1] = { "I1", "Target" }
+        entries[2] = { "I2", "Open menu" }
+    end
     if source == "MACROS" then
         for _, name in ipairs(MacroNames()) do entries[#entries + 1] = { "m" .. name, name } end
     else
@@ -170,7 +189,14 @@ local function MakeSlot(parent)
         local s = mod.CurrentSetup()
         local action = s and s.slots[b.slot]
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(action and mod.ActionText(action) or "Empty")
+        local button, row = mod.ClickButton(b.slot)
+        if button then
+            GameTooltip:SetText((row.mods == "" and "%s click" or "%s + %s click"):format(
+                row.mods == "" and button.short or row.label, button.short))
+            GameTooltip:AddLine(action and mod.ActionText(action) or "Empty", 1, 1, 1)
+        else
+            GameTooltip:SetText(action and mod.ActionText(action) or "Empty")
+        end
         GameTooltip:AddLine(action and "Left-click: hold a copy, or place what you hold. Right-click: empty it."
             or "Click a macro or spell in the list, then here; or drag it here. Your own spells and items can be dragged in from the game's windows too.", 1, 1, 1, true)
         GameTooltip:Show()
@@ -180,7 +206,14 @@ local function MakeSlot(parent)
     function b:Update(s)
         local action = s and s.slots[b.slot]
         self.icon:SetTexture(action and mod.ActionIcon(action) or nil)
-        self.name:SetText(action and action:sub(1, 1) == "m" and mod.MacroLabel(action:sub(2)) or "")
+        local button = mod.ClickButton(b.slot)
+        if button and not action then
+            self.name:SetText(button.short)      -- which mouse button, on an empty one
+            self.name:SetTextColor(0.5, 0.5, 0.5)
+        else
+            self.name:SetText(action and action:sub(1, 1) == "m" and mod.MacroLabel(action:sub(2)) or "")
+            self.name:SetTextColor(1, 1, 1)
+        end
     end
     return b
 end
@@ -192,7 +225,7 @@ local function StopDrag()
     if not action or not window then return end
     for _, row in ipairs(window.rows) do
         for _, b in ipairs(row.buttons) do
-            if row.bar and b:IsMouseOver() then Put(b.slot, action) return end
+            if row.bar and b:IsShown() and b:IsMouseOver() then Put(b.slot, action) return end
         end
     end
 end
@@ -210,6 +243,13 @@ local function BuildControls(w)
     local mine = H.ConfirmButton(w, 120, "Copy my bars", mod.CopyMyBars)
     mine:SetPoint("LEFT", delete, "RIGHT", 8, 0)
     UI.Tooltip(mine, "Copy my bars", "Fills the bars ticked below with the buttons of the character you are on. Bars that are not ticked stay as they are in the setup.")
+    w.copyBars = mine
+    if mod.clicksAvailable then
+        local clicks = H.ConfirmButton(w, 120, "Copy my clicks", mod.CopyMyClicks)
+        clicks:SetPoint("LEFT", delete, "RIGHT", 8, 0)
+        UI.Tooltip(clicks, "Copy my clicks", "Replaces the setup's click casting with the bindings of the character you are on (the game's Click Casting window), and ticks it.")
+        w.copyClicks = clicks
+    end
 
     local show = UI.Dropdown(w, 210, "Show", function()
         local items = {}
@@ -219,7 +259,9 @@ local function BuildControls(w)
             for _, bar in ipairs(v) do
                 if s and s.bars[bar.id] and (bar.class or v == VIEWS[1]) then n = n + 1 end
             end
-            items[#items + 1] = { value = v.value, text = n > 0 and ("%s (%d)"):format(v.label, n) or v.label }
+            local text = n > 0 and ("%s (%d)"):format(v.label, n) or v.label
+            if v.clicks and s and s.clicks then text = v.label .. " (on)" end
+            items[#items + 1] = { value = v.value, text = text }
         end
         return items
     end, function() return view.value end, function(value)
@@ -328,6 +370,9 @@ local function BuildBars(w, x)
             end)
         UI.Tooltip(row.check, "In this setup", "Ticked: the setup sets this bar. Not ticked: the characters keep theirs. A form or stance is only set on characters of its class.")
         row.check:SetPoint("TOPLEFT", x, y - 9)
+        -- in the click casting view: the modifier, no tick (the whole list goes)
+        row.text = UI.Label(w, "")
+        row.text:SetPoint("TOPLEFT", x + 4, y - 12)
         row.buttons = {}
         for n = 1, 12 do
             local b = MakeSlot(row)
@@ -344,13 +389,25 @@ local function ShowView(w)
         local bar = view[i]
         row.bar = bar
         row:SetShown(bar ~= nil)
-        row.check:SetShown(bar ~= nil)
+        row.check:SetShown(bar ~= nil and not bar.click)
+        row.text:SetShown(bar ~= nil and bar.click == true)
         if bar then
-            local label = bar.class and bar.label or bar.id == "paged" and "Bar 1, page 2" or "Bar " .. bar.id
+            local label = bar.click and bar.label or bar.class and bar.label
+                or bar.id == "paged" and "Bar 1, page 2" or "Bar " .. bar.id
             row.check.label:SetText(label)
-            for n, b in ipairs(row.buttons) do b.slot = bar.first + n - 1 end
+            row.text:SetText(label)
+            local count = bar.last - bar.first + 1
+            for n, b in ipairs(row.buttons) do
+                b.slot = bar.first + n - 1
+                b:SetShown(n <= count)
+            end
         end
     end
+    w.copyBars:SetShown(not view.clicks)
+    if w.copyClicks then w.copyClicks:SetShown(view.clicks == true) end
+    w.formsCheck:SetShown(not view.clicks)
+    w.clearCheck:SetShown(not view.clicks)
+    if w.clicksCheck then w.clicksCheck:SetShown(view.clicks == true) end
 end
 
 local function Build()
@@ -402,6 +459,18 @@ local function Build()
         function(v) M.db.clearEmpty = v and true or false end,
         "An empty button on a ticked bar is emptied on the characters. Off: they keep what they have there. One setting for everything that is sent.")
     clear:SetPoint("TOPLEFT", x + 300, below)
+    w.formsCheck, w.clearCheck = forms, clear
+    if mod.clicksAvailable then
+        local clicks = UI.Check(w, 400, "Set click casting with this setup",
+            function()
+                local s = mod.CurrentSetup()
+                return s and s.clicks
+            end,
+            function(v) mod.SetSetupClicks(v) end,
+            "Ticked: the bindings above replace the whole click casting of everyone who gets this setup, of any class; a spell or macro they don't have is left out, and if they have none of them they keep their own. Not ticked: they keep theirs (or take yours if they are your class and \"Click casting\" is on in the settings).")
+        clicks:SetPoint("TOPLEFT", x, below)
+        w.clicksCheck = clicks
+    end
 
     w.hint = UI.Label(w, "")
     w.hint:SetPoint("BOTTOMLEFT", PAD, 14)
@@ -421,11 +490,14 @@ function mod.RefreshEditor()
     for _, row in ipairs(w.rows) do
         if row.bar then
             for _, b in ipairs(row.buttons) do b:Update(s) end
-            row:SetAlpha(s and s.bars[row.bar.id] and 1 or 0.3)
+            local on = s and (row.bar.click and s.clicks or not row.bar.click and s.bars[row.bar.id])
+            row:SetAlpha(on and 1 or 0.3)
         end
     end
     if not s then
         w.hint:SetText("Type a name and press New.")
+    elseif view.clicks and not held then
+        w.hint:SetText("Drag a spell, a macro, Target or Open menu onto a click. The whole list replaces the member's click casting, so keep Target and Open menu on it.")
     elseif held then
         w.hint:SetText(("Holding %s: click the buttons it goes on. Click it in the list to let go."):format(mod.ActionText(held)))
     else

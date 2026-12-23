@@ -2,10 +2,11 @@
 --
 -- A setup is a stored set of bars ("Healer"), built in the editor (Editor.lua):
 --   M.db.setups[name] = { bars = { [bar id] = true }, slots = { [slot] = action },
---                         forms = bool }
+--                         forms = bool, clicks = true | nil }
 --   Actions as in Bars.lua ("m" and the name is a macro). Only its bars are
 --   touched. forms: Bar 1's buttons also on the stance and form bars. One form's
---   own bar is in there too, under its numbers in mod.FORM_BARS.
+--   own bar is in there too, under its numbers in mod.FORM_BARS. clicks: it sets
+--   click casting too, from its slots of mod.CLICK_ROWS (Clicks.lua).
 --
 -- A scenario says who gets what ("Dungeon"):
 --   M.db.scenarios[name] = { [team key] = { kind = "SETUP", name = setup }
@@ -89,7 +90,7 @@ function mod.NewSetup(text, copy)
     local from = copy and mod.CurrentSetup() or nil
     local name = NewName(M.db.setups, text)
     if not name then return false end
-    local s = { bars = {}, slots = {}, forms = from and from.forms or false }
+    local s = { bars = {}, slots = {}, forms = from and from.forms or false, clicks = from and from.clicks or nil }
     if from then
         for id, on in pairs(from.bars) do s.bars[id] = on end
         for slot, action in pairs(from.slots) do s.slots[slot] = action end

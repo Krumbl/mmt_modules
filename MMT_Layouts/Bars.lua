@@ -116,8 +116,12 @@ function mod.ActionText(action)
     elseif kind == "m" then return "macro " .. v
     elseif kind == "M" then return "mount " .. v
     elseif kind == "p" then return "a pet"
+    elseif kind == "I" then return v == "1" and "Target" or "Open menu"
     else return "equipment set " .. v end
 end
+
+-- the click casting interactions (Clicks.lua)
+local INTERACTION_ICONS = { ["1"] = "Interface\\Icons\\Ability_Hunter_SniperShot", ["2"] = "Interface\\Icons\\INV_Misc_Note_01" }
 
 function mod.ActionIcon(action)
     local kind, v = action:sub(1, 1), action:sub(2)
@@ -127,6 +131,7 @@ function mod.ActionIcon(action)
     elseif kind == "m" then
         local index = mod.MacroIndex(v)
         if index then icon = select(2, GetMacroInfo(index)) end
+    elseif kind == "I" then icon = INTERACTION_ICONS[v]
     end
     return icon or "Interface\\Icons\\INV_Misc_QuestionMark"
 end
