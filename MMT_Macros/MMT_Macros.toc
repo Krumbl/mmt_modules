@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: MMT - Macros
 ## Notes: MMT module (pre-release): macros per class, spec and zone with team variables, made in the game or in a file (MMT_MyMacros).
-## Version: 0.2.1
+## Version: 0.3.0
 ## Author: Krumbl
 ## X-Repository: https://github.com/Krumbl/mmt_modules
 ## X-License: GPL-3.0
@@ -15,6 +15,7 @@
 
 Spec.lua
 Module.lua
+Known.lua
 Edits.lua
 Resolve.lua
 Write.lua

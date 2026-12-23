@@ -110,6 +110,12 @@ You make the macros in the game, in a text file, or both. Every character gets t
 class, spec and zone as real WoW macros, with the team's names filled in, and they are rewritten when the zone, the
 leader, the follow mode or the team changes (after combat, if you are in a fight).
 
+Spells a character doesn't know yet are left out of its macros, so a new low-level team can use the
+same macros: `/castsequence reset=target Stormstrike, Flame Shock, Earth Shock` becomes `Flame Shock,
+Earth Shock` until it learns Stormstrike, then the macro is written again with it. A `/cast` or
+`/castsequence` with no spell left is dropped, and `#showtooltip Stormstrike` becomes `#showtooltip`.
+Items, `/use` and pet spells are left in.
+
 ### Macros made in the game
 
 Install `MMT_Macros` on every account and switch Macros on in `/mmt` > Modules. `MMT_MyMacros` isn't

@@ -107,7 +107,7 @@ function mod.Fill(body)
         end)
         if keep then lines[#lines + 1] = line end
     end
-    local text, cut = MMT.FTLResolve(table.concat(lines, "\n"))
+    local text, cut = MMT.FTLResolve(mod.DropUnknown(table.concat(lines, "\n")))   -- Known.lua
     if cut then return nil, ("longer than %d characters with the names filled in"):format(mod.MAX_BODY) end
     if text:find("{FTL}", 1, true) or text:find("{FOLLOW}", 1, true) then
         return nil, "this MMT doesn't know {FOLLOW} yet: update MMT"

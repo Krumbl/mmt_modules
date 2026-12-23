@@ -15,7 +15,7 @@
 -- stay its own: account macros with one text for everybody, edited in game.
 --
 -- Files: Spec.lua (the talent tree), Edits.lua (macros edited and made in the
--- game), Resolve.lua (zone, which entry, variables), Write.lua (the WoW macros), Viewer.lua (the macros on the settings page, with the editor), Settings.lua.
+-- game), Known.lua (spells not known yet are left out), Resolve.lua (zone, which entry, variables), Write.lua (the WoW macros), Viewer.lua (the macros on the settings page, with the editor), Settings.lua.
 
 local _, mod = ...
 local MMT = MMT
