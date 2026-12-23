@@ -74,9 +74,20 @@ end
 -- here, {FTL} and {FOLLOW} by the core. {leader} is the name {FTL} stands for,
 -- but its lines stay on the leader itself.
 ---------------------------------------------------------------------------
+-- The team members who are here, in team order: this character and those online or
+-- in the group. {team1}, {team2}, ... count only these, so one profile can hold
+-- several teams on the same accounts (only one of them is online at a time).
+function mod.Present()
+    local list = {}
+    for _, key in ipairs(MMT.SortedMembers()) do
+        if MMT.IsSelf(key) or MMT.IsOnline(key) or MMT.UnitForMember(key) then list[#list + 1] = key end
+    end
+    return list
+end
+
 -- returns the text, or nil and what's wrong
 function mod.Fill(body)
-    local members = MMT.SortedMembers()
+    local members = mod.Present()
     local leader = MMT.FTLLeader()   -- nil: none known yet, lines about it are left out
     local lines = {}
     for line in (body .. "\n"):gmatch("(.-)\n") do

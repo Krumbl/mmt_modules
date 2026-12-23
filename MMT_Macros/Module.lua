@@ -148,6 +148,13 @@ M:On("GROUP_ROSTER_UPDATE", Schedule)         -- {FOLLOW}
 M:On("PLAYER_REGEN_ENABLED", function() if mod.pending then mod.Schedule() end end)
 M:On("TRAIT_CONFIG_UPDATED", Schedule)        -- talents: the spec
 M:Listen("TEAM_CHANGED", Schedule)
+-- {team1}, {team2}, ...: who is online. STATUS_CHANGED comes with every heartbeat,
+-- so only a change of who is here schedules.
+local present
+M:Listen("STATUS_CHANGED", function()
+    local now = table.concat(mod.Present(), ",")
+    if now ~= present then present = now Schedule() end
+end)
 M:Listen("FTL_LEADER", Schedule)
 M:Listen("FTL_MACROS_CHANGED", Schedule)      -- follow mode, name format, ... on the FTL page
 M:Listen("FOLLOW_MODE_CHANGED", Schedule)     -- MMT versions with MMT.SetFollowMode

@@ -168,7 +168,7 @@ MMT.AddMacros("My macros", {
 | `{FTL}` | The leader, as on MMT's FTL page. On the leader itself its lines are left out (FTL page setting). |
 | `{leader}` | The same name, but its lines stay on the leader itself. For heals: a healer you play heals itself. |
 | `{FOLLOW}` | Whom this character follows, by MMT's follow mode. |
-| `{team1}`, `{team2}`, `{team3}` ... | The characters in the order of MMT's team list. A line naming one you don't have is left out. |
+| `{team1}`, `{team2}`, `{team3}` ... | The characters in the order of MMT's team list, counting only those online or in your group, so one profile can hold several teams on the same accounts. A line naming one who isn't there is left out. |
 | `{notLeader}` | At the start of a line: leaves the line out on the leader. |
 
 - **Which one a character gets:** the one for its spec, then its class, then one without a class;

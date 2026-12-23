@@ -31,8 +31,9 @@
 --              you play heals itself
 --   {FOLLOW}   whom this character follows, by MMT's follow mode
 --   {team1}    the first character in MMT's team list, whoever leads; {team2}
---              the second, and so on. A line that names a character you don't
---              have is left out
+--              the second, and so on. Only characters online or in your group
+--              count, so one profile can hold several teams on the same
+--              accounts. A line that names a character who isn't there is left out
 --   {notLeader}  at the start of a line: leaves the line out on the leader
 --
 -- The leader changes only outside combat: macros can't be changed in a fight.
