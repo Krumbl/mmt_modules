@@ -194,7 +194,7 @@ other addon: install only sets from people you trust.
 
 ## MMT_Layouts
 
-![Layouts: the bars to send, and the setup each character gets in the Dungeon scenario](media/layouts.png)
+![Layouts: the setup each character gets in the Dungeon scenario, which of your bars go to members set to "My current bars", and what goes with every layout](media/layouts.png)
 
 Puts action bars on the whole team from one character. Settings: `/mmt` > Modules >
 Layouts, or `/mmtlayout`. **Install it on every account.**
@@ -203,6 +203,8 @@ Called Team Layout (`MMT_TeamLayout`) up to 0.3.1. When updating, delete the old
 Layouts on in `/mmt` > Modules; your setups and scenarios move over by themselves.
 
 ![The setup editor: macros on the left, Bar 1 and the druid form bars on the right](media/layouts-editor.png)
+
+![The setup editor's click casting: a priest's spells on the left, a row of mouse buttons per modifier on the right](media/layouts-clicks.png)
 
 - **Setups** are stored bars, e.g. "Healer", "DPS", "Tank" ("Edit setups...", or
   `/mmtlayout edit`). Drag a macro from the list to a button, or click it and then the
