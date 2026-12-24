@@ -70,9 +70,34 @@ local M = MMT.NewModule({
         scenarios = {},        -- [name] = who gets what
         scenario = "Default",
         accept = "NOW",        -- NOW | ASK: when a layout arrives on this client
+        onlineOnly = false,    -- the Send to list shows only members who are here
     },
 })
 mod.M = M
+
+-- Here: this character, and the members online or in the group (only they can
+-- get a layout). For "Only online members" on the settings page.
+function mod.IsHere(key)
+    return MMT.IsSelf(key) or MMT.IsOnline(key) or MMT.UnitForMember(key) and true or false
+end
+
+-- the members the Send to list shows, in team order
+function mod.ListedMembers()
+    local keys = {}
+    for _, key in ipairs(MMT.SortedMembers()) do
+        if not M.db.onlineOnly or mod.IsHere(key) then keys[#keys + 1] = key end
+    end
+    return keys
+end
+
+-- who comes online or goes: redraw the list. STATUS_CHANGED comes with every
+-- heartbeat, so only a change of who is here counts.
+local here
+M:Listen("STATUS_CHANGED", function()
+    if not M.db.onlineOnly then here = nil return end
+    local now = table.concat(mod.ListedMembers(), ",")
+    if now ~= here then here = now MMT.RefreshConfig() end
+end)
 
 mod.sections = {}              -- in the order they are applied
 local byId = {}

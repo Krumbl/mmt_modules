@@ -13,7 +13,7 @@ end
 M.Page = function(_, page)
     local top = H.Intro(page, "Gives each character its own action bars: your current ones, or a stored setup (healer, tank, ...). They update themselves, after combat if they are fighting. Install the module on every account.")
     local W, X2, GAP = H.TILE_W, H.TILE_W + H.TILE_GAP, H.TILE_GAP
-    local TILE_H, ON_H = 336, 138        -- the left column: Send to, On This Character
+    local TILE_H, ON_H = 336 + UI.ROW, 138       -- the left column: Send to, On This Character
 
     -- Send to: the scenario, and who gets what in it
     local tile, T = H.Tile(page, 0, top, W, TILE_H, "Send to", "Interface\\Icons\\INV_Misc_GroupNeedMore")
@@ -89,6 +89,9 @@ M.Page = function(_, page)
         row.pick.Refresh()
     end)
     T:Add(list, ROWS * ROW_H + 16)
+    local go, so = Opt("onlineOnly")
+    T:Check("Only online members", go, so,
+        "The list shows only you and the members who are online or in your group: only they can get a layout. Off: the whole team, offline members too (they are skipped when you send).")
     T:Button("Edit setups...", function() mod.ToggleEditor() end)
     local send = T:Button("Send now", function() mod.Send() end)
     UI.Tooltip(send, "Send now", "Gives everyone what the list says. Also: /mmtlayout send, or with a scenario's name after it. Not in combat.")
@@ -142,7 +145,7 @@ M.Page = function(_, page)
 
     local function Render()
         local keys, mine = {}, {}
-        for _, key in ipairs(MMT.SortedMembers()) do
+        for _, key in ipairs(mod.ListedMembers()) do
             keys[#keys + 1] = key
             if mod.Choice(key) == "MINE" then mine[#mine + 1] = MMT.ShownName(key) end
         end
