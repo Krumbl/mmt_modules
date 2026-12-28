@@ -11,6 +11,9 @@
 -- spells: their names are kept once seen in a pet's spellbook, also while the
 -- pet is away. A spell is looked up by name: "Frostbolt(Rank 1)" counts as known
 -- when any rank of Frostbolt is.
+--
+-- "Heal/Lesser Heal" (best first) becomes the first of them the character knows,
+-- so one macro does for the whole team while somebody is still leveling.
 
 local _, mod = ...
 local M = mod.M
@@ -96,6 +99,18 @@ local function Keep(known, action)
     return Safe(GetItemInfoInstant, name) ~= nil
 end
 
+-- The name to use for an action, or nil: not known. Of "Heal/Lesser Heal" the
+-- first one known. Without a spellbook (known nil) it is the first name.
+local function Pick(known, action)
+    if not action:find("/", 1, true) then
+        return (not known or Keep(known, action)) and action or nil
+    end
+    for name in action:gmatch("[^/]+") do
+        name = Trim(name)
+        if name ~= "" and (not known or Keep(known, name)) then return name end
+    end
+end
+
 ---------------------------------------------------------------------------
 -- One line
 ---------------------------------------------------------------------------
@@ -118,8 +133,8 @@ local function Sequence(known, action)
     if not reset then list = action end
     local kept, real = {}, false
     for step in (list .. ","):gmatch("([^,]*),") do
-        step = Trim(step)
-        if step ~= "" and Keep(known, step) then
+        step = Pick(known, Trim(step))
+        if step and step ~= "" then
             kept[#kept + 1] = step
             if step:lower() ~= "null" then real = true end
         end
@@ -134,13 +149,14 @@ local function FilterLine(known, line)
     local lead, cmd, args = line:match("^(%s*)(/%a+)%s+(.-)%s*$")
     local kind = cmd and cmd:lower()
     if kind == "/cast" or kind == "/castsequence" then
+        if not known and not args:find("/", 1, true) then return line end
         local clauses, changed, any = {}, false, false
         for clause in (args .. ";"):gmatch("([^;]*);") do
             local conds, action = SplitConditions(clause)
             local new = action
             if action ~= "" then
                 if kind == "/cast" then
-                    if not Keep(known, action) then new = nil end
+                    new = Pick(known, action)
                 else
                     new = Sequence(known, action)
                 end
@@ -159,16 +175,17 @@ local function FilterLine(known, line)
     end
     local tip, spell = line:match("^(%s*#show%a*)%s+(.-)%s*$")
     local word = tip and Trim(tip):lower()
-    if (word == "#showtooltip" or word == "#show") and not spell:find("[%[;]") and not Keep(known, spell) then
-        return tip
+    if (word == "#showtooltip" or word == "#show") and not spell:find("[%[;]") then
+        local new = Pick(known, spell)
+        if new ~= spell then return new and tip .. " " .. new or tip end
     end
     return line
 end
 
--- the macro text without the spells this character doesn't know
+-- the macro text without the spells this character doesn't know, and with one
+-- name for each "A/B"
 function mod.DropUnknown(text)
-    local known = Book()
-    if not known then return text end
+    local known = Book()   -- nil: every spell stays in, only "A/B" is settled
     local lines = {}
     for line in (text .. "\n"):gmatch("(.-)\n") do
         local new = FilterLine(known, line)

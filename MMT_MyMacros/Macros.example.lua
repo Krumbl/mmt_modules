@@ -36,6 +36,11 @@
 --              accounts. A line that names a character who isn't there is left out
 --   {notLeader}  at the start of a line: leaves the line out on the leader
 --
+-- SPELLS
+--   A spell the character doesn't know yet is left out. "Heal/Lesser Heal" (best
+--   first) is the first of them it knows, in /cast, /castsequence and
+--   #showtooltip: a new priest casts Lesser Heal until it learns Heal
+--
 -- The leader changes only outside combat: macros can't be changed in a fight.
 --
 -- The text may have at most 255 characters with the names filled in.
@@ -79,8 +84,8 @@ MMT.AddMacros("My macros", {
     -- Heal: the leader ---------------------------------------------------------
     { name = "mmtmHeal", class = "PRIEST", body = [[
         #showtooltip
-        /castsequence [@{leader}] reset=combat Power Word: Shield, Renew, Heal, Heal, Heal, Heal
-        /cast [@{leader}] Heal
+        /castsequence [@{leader}] reset=combat Power Word: Shield, Renew, Heal/Lesser Heal, Heal/Lesser Heal
+        /cast [@{leader}] Heal/Lesser Heal
     ]] },
     { name = "mmtmHeal", class = "DRUID", body = [[
         #showtooltip

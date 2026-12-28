@@ -155,8 +155,8 @@ another PC, copy it there too. To update, copy the new folders over the old ones
 ```lua
 MMT.AddMacros("My macros", {
     { name = "mmtmHeal", class = "PRIEST", body = [[
-        #showtooltip Heal
-        /cast [@{leader}] Heal
+        #showtooltip Heal/Lesser Heal
+        /cast [@{leader}] Heal/Lesser Heal
     ]] },
     { name = "mmtmAttack", class = "MAGE", zone = "dungeon", body = [[
         /assist {FTL}
@@ -177,6 +177,9 @@ MMT.AddMacros("My macros", {
 | `{team1}`, `{team2}`, `{team3}` ... | The characters in the order of MMT's team list, counting only those online or in your group, so one profile can hold several teams on the same accounts. A line naming one who isn't there is left out. |
 | `{notLeader}` | At the start of a line: leaves the line out on the leader. |
 
+- **Fallback spells:** `/cast Heal/Lesser Heal` casts the first of these spells the character
+  knows, so name the best one first. A new priest gets Lesser Heal, and Heal once it learns it.
+  Works in `/cast`, for each step of a `/castsequence`, and in `#showtooltip`.
 - **Which one a character gets:** the one for its spec, then its class, then one without a class;
   among those the one for its zone before one without a zone. With no match it gets an empty macro, so the bars
   can be the same on every character.
