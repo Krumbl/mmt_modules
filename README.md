@@ -245,6 +245,8 @@ Layouts on in `/mmt` > Modules; your setups and scenarios move over by themselve
 - **Send now** (`/mmtlayout send`, or `/mmtlayout send Dungeon`) gives everyone their own.
   Each one answers what it changed and what it couldn't. Offline members are skipped: tick "Only
   online members" to list only you and those online or in your group.
+  A trial account can receive but not send: it gets its layout while it is in your group, and
+  shows "no answer" as it can't confirm.
 - With [MMT_QuickSettings](MMT_QuickSettings), the "Layout" button in its box opens a list of the
   scenarios. Picking one sends it at once; picking the current one sends it again.
 - The "My current bars" tile says which of your bars go to the members set to "My current bars",

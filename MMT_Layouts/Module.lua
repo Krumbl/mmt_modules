@@ -75,10 +75,14 @@ local M = MMT.NewModule({
 })
 mod.M = M
 
--- Here: this character, and the members online or in the group (only they can
--- get a layout). For "Only online members" on the settings page.
+-- Here: this character, the members heard from lately, and those connected in
+-- the group. A trial account can't send, so MMT never hears from it and
+-- MMT.IsOnline is false, but it still receives: the group tells it is there.
+-- Decides who can get a layout, and who "Only online members" lists.
 function mod.IsHere(key)
-    return MMT.IsSelf(key) or MMT.IsOnline(key) or MMT.UnitForMember(key) and true or false
+    if MMT.IsSelf(key) or MMT.IsOnline(key) then return true end
+    local unit = MMT.UnitForMember(key)
+    return unit ~= nil and MMT.Safe(UnitIsConnected, unit) ~= false
 end
 
 -- the members the Send to list shows, in team order
@@ -191,8 +195,8 @@ function mod.Send()
     for _, p in ipairs(plan) do
         if MMT.IsSelf(p.key) then
             own = p
-        elseif not MMT.IsOnline(p.key) then
-            mod.results[p.key] = { short = "offline", text = "offline, not sent" }
+        elseif not mod.IsHere(p.key) then
+            mod.results[p.key] = { short = "offline", text = "offline, not sent (a trial account must be in your group)" }
             offline[#offline + 1] = MMT.ShownName(p.key)
         else
             local text = ("TLS:%s:%s"):format(id,
@@ -212,7 +216,7 @@ function mod.Send()
         local seconds = MMT.CommEstimate(parts, bytes, IsInInstance() and true or false, 4)
         C_Timer.After(seconds + ANSWER_TIMEOUT, function()
             for _, key in ipairs(MMT.SortedMembers()) do
-                if waiting[key] then Result(key, "no answer", "no answer (is the module on there?)") end
+                if waiting[key] then Result(key, "no answer", "sent, but no answer (a trial account can't answer; else: is the module on there?)") end
             end
         end)
     end
