@@ -240,7 +240,8 @@ Layouts on in `/mmt` > Modules; your setups and scenarios move over by themselve
   while you play the shaman. A spell or macro they don't have is left out; if they have none of
   them, they keep their own.
 - **Scenarios** say who gets what, e.g. "Dungeon" with one healer and one tank, "Questing" with
-  everyone on DPS. Each character gets a setup, your current bars, or is left as it is.
+  everyone on DPS. Each character gets a setup, your current bars, or is left as it is (the
+  default: nothing changes for a character until you pick something for it).
 - **Send now** (`/mmtlayout send`, or `/mmtlayout send Dungeon`) gives everyone their own.
   Each one answers what it changed and what it couldn't. Offline members are skipped: tick "Only
   online members" to list only you and those online or in your group.

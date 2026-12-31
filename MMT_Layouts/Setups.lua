@@ -11,7 +11,8 @@
 -- A scenario says who gets what ("Dungeon"):
 --   M.db.scenarios[name] = { [team key] = { kind = "SETUP", name = setup }
 --                                        | { kind = "MINE" } | { kind = "NONE" } }
---   No entry: MINE (the sender's own bars) for the others, NONE for oneself.
+--   No entry: NONE, so nobody's bars change until something is picked for them.
+--   MINE: the sender's own bars; not for oneself.
 
 local _, mod = ...
 local MMT = MMT
@@ -33,7 +34,7 @@ function mod.PrepareSetups()
     -- 0.1.0 had a switch per member
     if type(db.members) == "table" then
         for key, on in pairs(db.members) do
-            if on == false then db.scenarios[mod.DEFAULT_SCENARIO][key] = { kind = "NONE" } end
+            db.scenarios[mod.DEFAULT_SCENARIO][key] = { kind = on and "MINE" or "NONE" }
         end
     end
     db.members = nil
@@ -183,9 +184,9 @@ end
 function mod.Choice(key)
     local choice = M.db.scenarios[M.db.scenario][key]
     if choice and choice.kind == "SETUP" and M.db.setups[choice.name] then return "SETUP", choice.name end
-    if MMT.IsSelf(key) then return "NONE" end   -- one's own bars are there already
-    if choice and choice.kind ~= "MINE" then return "NONE" end
-    return "MINE"
+    -- one's own bars are there already
+    if choice and choice.kind == "MINE" and not MMT.IsSelf(key) then return "MINE" end
+    return "NONE"
 end
 
 function mod.SetChoice(key, kind, name)
