@@ -15,6 +15,7 @@ account of your team, restart the game, then switch them on in `/mmt` > Modules.
 | [MMT_PartyWatch](MMT_PartyWatch) | See what the team is doing: cast bars on the party frames and their recent abilities next to them. |
 | [MMT_Macros](MMT_Macros) | **Pre-release.** Macros per class, spec and zone with team variables, made in the game or in a file ([MMT_MyMacros](MMT_MyMacros)). |
 | [MMT_Layouts](MMT_Layouts) | Action bars for the whole team: store setups (healer, tank, ...) and send each character its own, or send your current bars and click casting. |
+| [MMT_PartyOrder](MMT_PartyOrder) | Blizzard's party frames in the order of your team's character slots. |
 
 ## Versions
 
@@ -98,6 +99,17 @@ Watch on in `/mmt` > Modules; your settings move over by themselves.
   frames' levels within their own strata, and anything at that strata stopped drawing
   until a /reload.
 - A check four times a second puts a bar right if a cast start or stop event was missed.
+
+## MMT_PartyOrder
+
+Puts Blizzard's party frames in the order of your team's character slots, the same on every
+client. Switch it on in `/mmt` > Modules; off brings back the game's own order.
+
+- Raid-style party frames include your own character; the portrait frames show only the others.
+- Characters outside the team come last. Nothing changes in a raid.
+- The frames can't move in combat, so a change shows when the fight ends.
+- Only the place on screen changes: `party1` to `party4` in macros and key bindings stay the game's.
+- HUF's party frames are not sorted.
 
 ## MMT_Macros
 
